@@ -12,6 +12,8 @@ Official computational verification scripts, autonomous dynamical system integra
 > Department of Chemistry and Physics, Prairie View A&M University, Prairie View, TX 77446, USA  
 > *Supported in part by NASA MUREP*
 
+https://doi.org/10.21203/rs.3.rs-11529138/v1
+
 ---
 
 ## 🌌 Overview
