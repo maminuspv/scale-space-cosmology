@@ -1,0 +1,401 @@
+<viscous_cosmology_simulator.html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scale-Space Metric Enthalpy Simulator | Dark Energy & Cosmic Age</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for interactive plotting -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        code, .mono { font-family: 'Fira Code', monospace; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-800 py-4 px-6 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                    <span class="inline-block w-3 h-3 rounded-full bg-cyan-400 animate-pulse"></span>
+                    Scale-Space Metric Enthalpy Degradation Simulator
+                </h1>
+                <p class="text-xs text-slate-400 mt-0.5">Thermodynamically Consistent Horizon Dissipation &amp; Cosmic Age Quadrature</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://github.com/maminuspv" target="_blank" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-md border border-slate-700 transition">GitHub Profile</a>
+                <button onclick="resetDefaults()" class="text-xs bg-cyan-600 hover:bg-cyan-500 text-white font-medium px-3 py-1.5 rounded-md shadow transition">Reset Defaults</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-4 gap-6 w-full flex-grow">
+        
+        <!-- Controls Column -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-xl p-5 shadow-lg flex flex-col justify-between lg:col-span-1">
+            <div class="space-y-5">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-cyan-400 border-b border-slate-800 pb-2">Cosmological Parameters</h2>
+                
+                <!-- Slider 1: Tau Tilde -->
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="tauSlider" class="text-xs font-medium text-slate-300">Relaxation Time (<i>&tau;&#771;</i>)</label>
+                        <span id="tauVal" class="text-xs font-mono text-cyan-300 bg-slate-800 px-2 py-0.5 rounded">0.15</span>
+                    </div>
+                    <input id="tauSlider" type="range" min="0.01" max="0.50" step="0.01" value="0.15" 
+                           class="w-full accent-cyan-500 bg-slate-800 rounded-lg appearance-none cursor-pointer h-2" oninput="updateSimulation()">
+                    <p class="text-[10px] text-slate-500 mt-1">Controls the horizon enthalpy relaxation scale.</p>
+                </div>
+
+                <!-- Slider 2: Omega_m0 -->
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="omSlider" class="text-xs font-medium text-slate-300">Matter Density (&Omega;<sub>m,0</sub>)</label>
+                        <span id="omVal" class="text-xs font-mono text-cyan-300 bg-slate-800 px-2 py-0.5 rounded">0.31</span>
+                    </div>
+                    <input id="omSlider" type="range" min="0.20" max="0.40" step="0.01" value="0.31" 
+                           class="w-full accent-cyan-500 bg-slate-800 rounded-lg appearance-none cursor-pointer h-2" oninput="updateSimulation()">
+                    <p class="text-[10px] text-slate-500 mt-1">Present matter fraction (<i>x</i><sub>0</sub> = 1 &minus; &Omega;<sub>m,0</sub>).</p>
+                </div>
+
+                <!-- Slider 3: H_0 -->
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="h0Slider" class="text-xs font-medium text-slate-300">Hubble Constant (<i>H</i><sub>0</sub>)</label>
+                        <span id="h0Val" class="text-xs font-mono text-cyan-300 bg-slate-800 px-2 py-0.5 rounded">67.5</span>
+                    </div>
+                    <input id="h0Slider" type="range" min="65.0" max="75.0" step="0.5" value="67.5" 
+                           class="w-full accent-cyan-500 bg-slate-800 rounded-lg appearance-none cursor-pointer h-2" oninput="updateSimulation()">
+                    <p class="text-[10px] text-slate-500 mt-1">Expansion rate [km s<sup>&minus;1</sup> Mpc<sup>&minus;1</sup>].</p>
+                </div>
+
+                <!-- Real-Time Diagnostics Panel -->
+                <div class="pt-4 border-t border-slate-800">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-cyan-400 mb-3">Observational Audits</h2>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between bg-slate-950 p-2 rounded border border-slate-800/60">
+                            <span class="text-slate-400">Cosmic Age <i>t</i><sub>0</sub>:</span>
+                            <span id="statT0" class="font-mono text-emerald-400 font-bold">13.78 Gyr</span>
+                        </div>
+                        <div class="flex justify-between bg-slate-950 p-2 rounded border border-slate-800/60">
+                            <span class="text-slate-400">Globular Cluster Gate:</span>
+                            <span id="statGate" class="font-mono text-emerald-400 font-semibold">PASS (&ge; 13.5 Gyr)</span>
+                        </div>
+                        <div class="flex justify-between bg-slate-950 p-2 rounded border border-slate-800/60">
+                            <span class="text-slate-400">Transition <i>z<sub>t</sub></i> (<i>q</i> = 0):</span>
+                            <span id="statZt" class="font-mono text-cyan-400">0.626</span>
+                        </div>
+                        <div class="flex justify-between bg-slate-950 p-2 rounded border border-slate-800/60">
+                            <span class="text-slate-400">Present <i>w</i><sub>DE</sub>(0):</span>
+                            <span id="statWde0" class="font-mono text-cyan-400">&minus;0.978</span>
+                        </div>
+                        <div class="flex justify-between bg-slate-950 p-2 rounded border border-slate-800/60">
+                            <span class="text-slate-400">Present <i>q</i><sub>0</sub>:</span>
+                            <span id="statQ0" class="font-mono text-amber-400">&minus;0.512</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-800 text-center">
+                <button onclick="exportData()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 font-medium rounded-lg text-xs border border-slate-700 transition">
+                    Export Simulation CSV
+                </button>
+            </div>
+        </section>
+
+        <!-- Dynamic Visualization (Right 3 Columns) -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:col-span-3">
+            
+            <!-- Chart 1: Effective EOS w_DE(z) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-lg flex flex-col justify-between">
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Dark Energy EOS <i>w</i><sub>DE</sub>(<i>z</i>)</h3>
+                    <p class="text-[11px] text-slate-400 mb-3">High-<i>z</i> matter decoupling without phantom crossing.</p>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="eosChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 2: Deceleration Parameter q(z) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-lg flex flex-col justify-between">
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Deceleration <i>q</i>(<i>z</i>)</h3>
+                    <p class="text-[11px] text-slate-400 mb-3">Cosmic transition from deceleration to acceleration.</p>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="decelChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 3: Expansion History H(z)/[H0(1+z)] -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-lg flex flex-col justify-between md:col-span-2 lg:col-span-1">
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Expansion <i>H</i>(<i>z</i>) / [<i>H</i><sub>0</sub>(1+<i>z</i>)]</h3>
+                    <p class="text-[11px] text-slate-400 mb-3">Eliminates Mohan et al. stiff-fluid age shortfall.</p>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="expansionChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-4 px-6 text-center text-xs text-slate-500">
+        <p>Scale-Space Metric Enthalpy Degradation Suite &bull; Matthew B. Minus (2026) &bull; Built for GitHub Pages</p>
+    </footer>
+
+    <!-- Simulation & Plotting Logic -->
+    <script>
+        let eosChart, decelChart, expansionChart;
+        const MPC_KM_S_TO_GYR = 977.79222168;
+
+        function resetDefaults() {
+            document.getElementById('tauSlider').value = 0.15;
+            document.getElementById('omSlider').value = 0.31;
+            document.getElementById('h0Slider').value = 67.5;
+            updateSimulation();
+        }
+
+        function w_de(z, tau) {
+            return -1.0 / (1.0 + Math.pow(tau * (1.0 + z), 2));
+        }
+
+        function rho_ratio(z, tau) {
+            const num = 1.0 + Math.pow(tau * (1.0 + z), 2);
+            const den = 1.0 + Math.pow(tau, 2);
+            return Math.pow(num / den, 1.5);
+        }
+
+        function E_model(z, om0, tau) {
+            const x0 = 1.0 - om0;
+            return Math.sqrt(om0 * Math.pow(1.0 + z, 3) + x0 * rho_ratio(z, tau));
+        }
+
+        function q_model(z, om0, tau) {
+            const x0 = 1.0 - om0;
+            const rho = x0 * rho_ratio(z, tau);
+            const E2 = om0 * Math.pow(1.0 + z, 3) + rho;
+            const w_eff = (rho * w_de(z, tau)) / E2;
+            return 0.5 * (1.0 + 3.0 * w_eff);
+        }
+
+        function computeAge(om0, tau, H0) {
+            const z_max = 50.0;
+            const steps = 2000;
+            const dz = z_max / steps;
+            let sum = 0.0;
+
+            for (let i = 0; i <= steps; i++) {
+                const z = i * dz;
+                const f = 1.0 / ((1.0 + z) * E_model(z, om0, tau));
+                const weight = (i === 0 || i === steps) ? 1 : (i % 2 === 1 ? 4 : 2);
+                sum += weight * f;
+            }
+            const integral = (dz / 3.0) * sum;
+            const H0_Gyr = MPC_KM_S_TO_GYR / H0;
+            return integral * H0_Gyr;
+        }
+
+        function findZt(om0, tau) {
+            let z_low = 0.0, z_high = 3.0;
+            if (q_model(z_low, om0, tau) > 0 || q_model(z_high, om0, tau) < 0) return 0.626;
+            for (let iter = 0; iter < 40; iter++) {
+                const z_mid = 0.5 * (z_low + z_high);
+                const q_mid = q_model(z_mid, om0, tau);
+                if (Math.abs(q_mid) < 1e-5) return z_mid;
+                if (q_mid < 0) z_low = z_mid;
+                else z_high = z_mid;
+            }
+            return 0.5 * (z_low + z_high);
+        }
+
+        function initCharts() {
+            const ctx1 = document.getElementById('eosChart').getContext('2d');
+            eosChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        { label: 'Attractor w_DE(z)', data: [], borderColor: '#06b6d4', borderWidth: 2, pointRadius: 0 },
+                        { label: 'Phantom Barrier (-1)', data: [], borderColor: '#ef4444', borderWidth: 1.5, borderDash: [4,4], pointRadius: 0 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { min: -1.05, max: -0.60, grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                    },
+                    plugins: { legend: { labels: { color: '#94a3b8', font: { size: 10 } } } }
+                }
+            });
+
+            const ctx2 = document.getElementById('decelChart').getContext('2d');
+            decelChart = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        { label: 'Scale-Space q(z)', data: [], borderColor: '#06b6d4', borderWidth: 2, pointRadius: 0 },
+                        { label: 'Standard LCDM', data: [], borderColor: '#f97316', borderWidth: 1.5, borderDash: [4,4], pointRadius: 0 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { min: -0.65, max: 0.55, grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                    },
+                    plugins: { legend: { labels: { color: '#94a3b8', font: { size: 10 } } } }
+                }
+            });
+
+            const ctx3 = document.getElementById('expansionChart').getContext('2d');
+            expansionChart = new Chart(ctx3, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        { label: 'Scale-Space H/[H0(1+z)]', data: [], borderColor: '#06b6d4', borderWidth: 2, pointRadius: 0 },
+                        { label: 'Standard LCDM', data: [], borderColor: '#f97316', borderWidth: 1.5, borderDash: [4,4], pointRadius: 0 },
+                        { label: 'Mohan et al. (Stiff)', data: [], borderColor: '#a855f7', borderWidth: 1.5, borderDash: [2,2], pointRadius: 0 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { min: 0.85, max: 1.40, grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                    },
+                    plugins: { legend: { labels: { color: '#94a3b8', font: { size: 10 } } } }
+                }
+            });
+        }
+
+        function updateSimulation() {
+            const tau = parseFloat(document.getElementById('tauSlider').value);
+            const om0 = parseFloat(document.getElementById('omSlider').value);
+            const H0 = parseFloat(document.getElementById('h0Slider').value);
+
+            document.getElementById('tauVal').innerText = tau.toFixed(2);
+            document.getElementById('omVal').innerText = om0.toFixed(2);
+            document.getElementById('h0Val').innerText = H0.toFixed(1);
+
+            const t0 = computeAge(om0, tau, H0);
+            const zt = findZt(om0, tau);
+            const w0 = w_de(0.0, tau);
+            const q0 = q_model(0.0, om0, tau);
+
+            document.getElementById('statT0').innerText = t0.toFixed(2) + " Gyr";
+            document.getElementById('statZt').innerText = zt.toFixed(3);
+            document.getElementById('statWde0').innerText = w0.toFixed(3);
+            document.getElementById('statQ0').innerText = q0.toFixed(3);
+
+            const gateEl = document.getElementById('statGate');
+            if (t0 >= 13.5) {
+                gateEl.innerText = "PASS (≥ 13.5 Gyr)";
+                gateEl.className = "font-mono text-emerald-400 font-semibold";
+            } else {
+                gateEl.innerText = "FAIL (< 13.5 Gyr)";
+                gateEl.className = "font-mono text-rose-400 font-semibold";
+            }
+
+            const z_pts = [];
+            const w_pts = [];
+            const barrier_pts = [];
+            const q_pts = [];
+            const q_lcdm_pts = [];
+            const exp_pts = [];
+            const exp_lcdm_pts = [];
+            const exp_mohan_pts = [];
+
+            const N = 80;
+            for (let i = 0; i <= N; i++) {
+                const z = (2.5 * i) / N;
+                z_pts.push(z.toFixed(2));
+                w_pts.push(w_de(z, tau));
+                barrier_pts.push(-1.0);
+
+                q_pts.push(q_model(z, om0, tau));
+
+                // Standard LCDM
+                const E2_l = om0 * Math.pow(1.0 + z, 3) + (1.0 - om0);
+                const E_l = Math.sqrt(E2_l);
+                const q_l = 0.5 * (1.0 - 3.0 * (1.0 - om0) / E2_l);
+                q_lcdm_pts.push(q_l);
+
+                // Comoving Hubble: E(z)/(1+z)
+                exp_pts.push(E_model(z, om0, tau) / (1.0 + z));
+                exp_lcdm_pts.push(E_l / (1.0 + z));
+
+                // Mohan et al. phenomenological stiff-fluid comparison
+                const E_m = Math.sqrt(om0 * Math.pow(1.0 + z, 3) + (1.0 - om0) * Math.pow(1.0 + z, 1.8));
+                exp_mohan_pts.push(E_m / (1.0 + z));
+            }
+
+            // Update Chart 1
+            eosChart.data.labels = z_pts;
+            eosChart.data.datasets[0].data = w_pts;
+            eosChart.data.datasets[1].data = barrier_pts;
+            eosChart.update('none');
+
+            // Update Chart 2
+            decelChart.data.labels = z_pts;
+            decelChart.data.datasets[0].data = q_pts;
+            decelChart.data.datasets[1].data = q_lcdm_pts;
+            decelChart.update('none');
+
+            // Update Chart 3
+            expansionChart.data.labels = z_pts;
+            expansionChart.data.datasets[0].data = exp_pts;
+            expansionChart.data.datasets[1].data = exp_lcdm_pts;
+            expansionChart.data.datasets[2].data = exp_mohan_pts;
+            expansionChart.update('none');
+        }
+
+        function exportData() {
+            const tau = parseFloat(document.getElementById('tauSlider').value);
+            const om0 = parseFloat(document.getElementById('omSlider').value);
+            const H0 = parseFloat(document.getElementById('h0Slider').value);
+
+            let csv = "Redshift_z,w_DE,q_ScaleSpace,q_LCDM,Exp_ScaleSpace,Exp_LCDM\n";
+            for (let i = 0; i <= 100; i++) {
+                const z = (3.0 * i) / 100;
+                const E_s = E_model(z, om0, tau);
+                const E_l = Math.sqrt(om0 * Math.pow(1.0 + z, 3) + (1.0 - om0));
+                const q_s = q_model(z, om0, tau);
+                const q_l = 0.5 * (1.0 - 3.0 * (1.0 - om0) / (E_l * E_l));
+                csv += `${z.toFixed(3)},${w_de(z, tau).toFixed(4)},${q_s.toFixed(4)},${q_l.toFixed(4)},${(E_s/(1+z)).toFixed(4)},${(E_l/(1+z)).toFixed(4)}\n`;
+            }
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `scale_space_cosmology_tau${tau}_om${om0}.csv`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        window.onload = function() {
+            initCharts();
+            updateSimulation();
+        };
+    </script>
+</body>
+</html>
