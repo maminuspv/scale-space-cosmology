@@ -5,7 +5,7 @@
 [![arXiv / ResearchGate](https://img.shields.io/badge/Preprint-ResearchGate-00ccbb.svg)](https://www.researchgate.net/)
 [![GitHub Pages](https://img.shields.io/badge/Live_Simulator-GitHub_Pages-22c55e.svg)](https://mminus87.github.io/scale-space-cosmology/viscous_cosmology_simulator.html)
 
-Official computational verification scripts, autonomous dynamical system integrations, visualizers (explain and show concepts), trainer (allows you to practice the math), and interactive web simulators for the manuscript:
+Official computational verification scripts, autonomous dynamical system integrations, visualizers (explains variables and show concepts in action), trainer (allows math practice), and interactive web simulators for the manuscript:
 
 > **Cosmological Acceleration from Scale-Space Metric Enthalpy Degradation: A Thermodynamically Consistent Resolution to the Dark Energy Problem**  
 > *Matthew B. Minus*  
