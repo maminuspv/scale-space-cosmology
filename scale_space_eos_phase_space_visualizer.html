@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scale-Space Cosmology — Modules III &amp; IV Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #060913;
+      color: #e2e8f0;
+      background-image: radial-gradient(circle at 15% 15%, rgba(168,85,247,0.08), transparent 40%),
+                        radial-gradient(circle at 85% 85%, rgba(16,185,129,0.08), transparent 40%);
+    }
+    .font-math { font-family: 'JetBrains Mono', monospace; }
+    .tok-in { color: #38bdf8; background: rgba(56,189,248,0.13); border: 1px solid rgba(56,189,248,0.35); border-radius: 5px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; font-weight: 600; }
+    .tok-st { color: #fbbf24; background: rgba(251,191,36,0.13); border: 1px solid rgba(251,191,36,0.35); border-radius: 5px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; font-weight: 600; }
+    .tok-out { color: #34d399; background: rgba(52,211,153,0.13); border: 1px solid rgba(52,211,153,0.35); border-radius: 5px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; font-weight: 600; }
+    canvas { display: block; width: 100%; height: 100%; }
+    input[type="range"] { -webkit-appearance: none; height: 5px; background: #1e2947; border-radius: 99px; outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: #38bdf8; border: 2px solid #060913; cursor: pointer; }
+    input[type="range"].st::-webkit-slider-thumb { background: #fbbf24; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header & Module Switcher -->
+  <header class="sticky top-0 z-30 bg-[#080c1a]/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Scale-Space Metric Enthalpy Degradation — Modules III &amp; IV</h1>
+        <p class="text-xs text-slate-400">Effective EOS $w_{\text{eff}}(z)$, Deceleration $q(z)$, &amp; 3D Autonomous Phase Space $(x, y, \Omega_{\text{metric}})$</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800">
+          <button id="btn-m3" onclick="setTab('m3')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-500/20 text-violet-200 border border-violet-500/40 cursor-pointer">Module III: w_eff(z) &amp; q(z)</button>
+          <button id="btn-m4" onclick="setTab('m4')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer">Module IV: 3D Phase Space</button>
+        </div>
+        <div class="hidden md:flex items-center gap-1.5 text-[11px] bg-slate-900 px-2.5 py-1.5 rounded-xl border border-slate-800">
+          <span class="tok-in">Input</span><span class="tok-st">State</span><span class="tok-out">Output</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- ==================== MODULE III ==================== -->
+    <section id="sec-m3" class="space-y-5">
+      <!-- Live Equations Banner -->
+      <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-4 shadow-xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-white">Module III: Effective Equation of State <span class="tok-out">w<sub>eff</sub>(z)</span> &amp; Cosmic Deceleration <span class="tok-out">q(z)</span></h2>
+          <button id="m3-play" onclick="m3.playing=!m3.playing;this.textContent=m3.playing?'Pause Sweep':'Resume Sweep'" class="px-3 py-1.5 rounded-lg bg-violet-500/20 text-violet-200 border border-violet-500/40 text-xs font-bold cursor-pointer">Pause Sweep</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 font-math text-xs">
+          <div class="p-3 rounded-xl bg-[#060913] border border-slate-800 space-y-1">
+            <div class="text-slate-400 font-sans text-[11px] font-semibold">1. Density-Weighted Dark Sector EOS (w_metric = −1)</div>
+            <div><span class="tok-out">w<sub>eff</sub>(z)</span> = (<span class="tok-in">w<sub>φ</sub></span><span class="tok-st">Ω<sub>φ</sub></span> − <span class="tok-st">Ω<sub>metric</sub></span>) / (<span class="tok-st">Ω<sub>φ</sub></span> + <span class="tok-st">Ω<sub>metric</sub></span>)</div>
+            <div id="m3-eq1" class="text-emerald-300 pt-0.5"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#060913] border border-slate-800 space-y-1">
+            <div class="text-slate-400 font-sans text-[11px] font-semibold">2. Friedmann Deceleration Parameter</div>
+            <div><span class="tok-out">q(z)</span> = ½ [ 1 + 3 <span class="tok-out">w<sub>eff</sub>(z)</span> (1 − <span class="tok-st">Ω<sub>m</sub>(z)</span>) ]</div>
+            <div id="m3-eq2" class="text-emerald-300 pt-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Canvas Panels -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-4 shadow-xl">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-violet-300">Evolution of w_eff(z) &amp; q(z) (z = 2.5 → 0)</h3>
+            <span id="m3-zacc-badge" class="font-math text-[11px] text-emerald-300"></span>
+          </div>
+          <div class="h-64 sm:h-72 rounded-xl bg-[#060913] border border-slate-800 overflow-hidden"><canvas id="c-m3-left"></canvas></div>
+          <p class="text-[11px] text-slate-400 mt-2">Tracks <span class="text-violet-300 font-semibold">w_eff(z)</span> (stays ≥ −1, phantom-crossing immune) and <span class="text-amber-300 font-semibold">q(z)</span> crossing <span class="font-math">q = 0</span> at transition redshift <span class="font-math">z_acc</span>.</p>
+        </div>
+
+        <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-4 shadow-xl">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Density Budget Ω_i(z) &amp; Scale Factor a(t) Grid</h3>
+            <span class="font-math text-[11px] text-slate-400">Ω_m + Ω_φ + Ω_metric = 1</span>
+          </div>
+          <div class="h-64 sm:h-72 rounded-xl bg-[#060913] border border-slate-800 overflow-hidden"><canvas id="c-m3-right"></canvas></div>
+          <p class="text-[11px] text-slate-400 mt-2">Left: fractional energy budget at redshift <span class="tok-in">z</span>. Right: comoving FLRW grid decelerating at high <span class="tok-in">z</span> and accelerating as <span class="tok-st">Ω_metric</span> dominates.</p>
+        </div>
+      </div>
+
+      <!-- Sliders -->
+      <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-4 shadow-xl">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-cyan-300">Redshift <span class="tok-in">z</span></span><span id="v-z" class="font-math">0.50</span></div>
+            <input id="s-z" type="range" min="0" max="2.5" step="0.02" value="0.50" class="w-full" />
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-cyan-300">Matter <span class="tok-in">Ω<sub>m0</sub></span></span><span id="v-om0" class="font-math">0.30</span></div>
+            <input id="s-om0" type="range" min="0.25" max="0.35" step="0.01" value="0.30" class="w-full" />
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-cyan-300">Scalar EOS <span class="tok-in">w<sub>φ</sub></span></span><span id="v-wphi" class="font-math">-0.60</span></div>
+            <input id="s-wphi" type="range" min="-1.0" max="-0.4" step="0.02" value="-0.60" class="w-full" />
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-cyan-300">Transfer <span class="tok-in">f<sub>metric</sub></span></span><span id="v-fmet" class="font-math">0.70</span></div>
+            <input id="s-fmet" type="range" min="0" max="1" step="0.02" value="0.70" class="w-full" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Module III Variable Dictionary -->
+      <div id="dict-m3" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ==================== MODULE IV ==================== -->
+    <section id="sec-m4" class="hidden space-y-5">
+      <!-- Live Equations Banner -->
+      <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-4 shadow-xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-white">Module IV: 3D Autonomous Phase Space <span class="tok-st">(x, y, Ω<sub>metric</sub>)</span> &amp; Attractor Stability <span class="tok-out">P*</span></h2>
+          <div class="flex gap-2">
+            <button onclick="spawnM4Trajectory((Math.random()-0.5)*1.4, 0.15+Math.random()*0.65)" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 text-xs font-bold cursor-pointer">+ Spawn Orbit</button>
+            <button onclick="resetM4Trajectories()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold cursor-pointer">Reset Orbits</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 font-math text-xs">
+          <div class="p-3 rounded-xl bg-[#060913] border border-slate-800 space-y-1">
+            <div class="text-slate-400 font-sans text-[11px] font-semibold">1. Friedmann Constraint &amp; Scalar Field EOS</div>
+            <div><span class="tok-out">Ω<sub>metric</sub></span> = 1 − (<span class="tok-st">x</span>² + <span class="tok-st">y</span>²), &nbsp; <span class="tok-out">w<sub>φ</sub>(x,y)</span> = (<span class="tok-st">x</span>² − <span class="tok-st">y</span>²)/(<span class="tok-st">x</span>² + <span class="tok-st">y</span>²)</div>
+            <div id="m4-eq1" class="text-emerald-300 pt-0.5"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#060913] border border-slate-800 space-y-1">
+            <div class="text-slate-400 font-sans text-[11px] font-semibold">2. Linearized Stability Eigenvalue at P* = (0, 0, 1)</div>
+            <div><span class="tok-out">μ<sub>x</sub></span> = −3/2 − <span class="tok-in">τ̃</span>/2 &nbsp; (where <span class="tok-in">τ̃</span> = (H τ<sub>rel</sub>)⁻¹)</div>
+            <div id="m4-eq2" class="text-emerald-300 pt-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Canvas Panels -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-4 shadow-xl">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Isometric 3D Phase Portrait (x, y, Ω_metric)</h3>
+            <span class="text-[11px] text-slate-400">Click canvas to seed trajectory</span>
+          </div>
+          <div class="h-64 sm:h-72 rounded-xl bg-[#060913] border border-slate-800 overflow-hidden cursor-crosshair"><canvas id="c-m4-left"></canvas></div>
+          <p class="text-[11px] text-slate-400 mt-2">RK4 trajectories spiral up the paraboloid <span class="font-math">Ω_metric = 1 − x² − y²</span> into the de Sitter attractor <span class="tok-out">P* = (0, 0, 1)</span>.</p>
+        </div>
+
+        <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-4 shadow-xl">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-300">Damped E-Fold Modes x(N), y(N) &amp; Eigenvalue μ_x</h3>
+            <span id="m4-stab-badge" class="font-math text-[11px] text-emerald-300"></span>
+          </div>
+          <div class="h-64 sm:h-72 rounded-xl bg-[#060913] border border-slate-800 overflow-hidden"><canvas id="c-m4-right"></canvas></div>
+          <p class="text-[11px] text-slate-400 mt-2">Shows exponential decay of <span class="text-amber-300 font-semibold">x(N)</span> and <span class="text-cyan-300 font-semibold">y(N)</span> over e-folds <span class="font-math">N = ln a</span> governed by <span class="tok-out">μ_x &lt; 0</span>.</p>
+        </div>
+      </div>
+
+      <!-- Sliders -->
+      <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-4 shadow-xl">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-amber-300">Kinetic <span class="tok-st">x</span></span><span id="v-x" class="font-math">0.35</span></div>
+            <input id="s-x" type="range" min="-0.8" max="0.8" step="0.02" value="0.35" class="w-full st" />
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-amber-300">Potential <span class="tok-st">y</span></span><span id="v-y" class="font-math">0.45</span></div>
+            <input id="s-y" type="range" min="0.05" max="0.9" step="0.02" value="0.45" class="w-full st" />
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-cyan-300">Relaxation <span class="tok-in">τ̃</span></span><span id="v-ttau" class="font-math">1.50</span></div>
+            <input id="s-ttau" type="range" min="0.1" max="5.0" step="0.1" value="1.50" class="w-full" />
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-cyan-300">Slope <span class="tok-in">λ</span></span><span id="v-lam" class="font-math">0.80</span></div>
+            <input id="s-lam" type="range" min="0.1" max="2.0" step="0.05" value="0.80" class="w-full" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Module IV Variable Dictionary -->
+      <div id="dict-m4" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+  </main>
+
+  <script>
+    let activeTab = 'm3';
+    const m3 = { playing: true, z: 0.50, om0: 0.30, wPhi: -0.60, fMet: 0.70, sweepDir: -1, gridPhase: 0 };
+    const m4 = { x: 0.35, y: 0.45, tTau: 1.50, lam: 0.80, orbits: [] };
+
+    function setTab(t) {
+      activeTab = t;
+      document.getElementById('sec-m3').classList.toggle('hidden', t !== 'm3');
+      document.getElementById('sec-m4').classList.toggle('hidden', t !== 'm4');
+      document.getElementById('btn-m3').className = t === 'm3'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-500/20 text-violet-200 border border-violet-500/40 cursor-pointer'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer';
+      document.getElementById('btn-m4').className = t === 'm4'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 cursor-pointer'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer';
+    }
+
+    // ==================== MODULE III PHYSICS ====================
+    function evalCosmology(z, om0, wPhi, fMet) {
+      const zp1 = 1 + z;
+      // Metric reservoir grows at low z via enthalpy transfer factor fMet * (1 + z)^(-1.2)
+      const effTransfer = Math.min(1, Math.max(0, fMet * Math.pow(zp1, -0.85)));
+      const wEff = wPhi * (1 - effTransfer) + (-1.0) * effTransfer;
+      const deScaling = Math.pow(zp1, 3 * (1 + wEff));
+      const eSq = om0 * Math.pow(zp1, 3) + (1 - om0) * deScaling;
+      const om = (om0 * Math.pow(zp1, 3)) / eSq;
+      const ode = 1 - om;
+      const oPhi = ode * (1 - effTransfer);
+      const oMet = ode * effTransfer;
+      const q = 0.5 * (1 + 3 * wEff * ode);
+      return { om, oPhi, oMet, ode, wEff, q };
+    }
+
+    function findZAcc(om0, wPhi, fMet) {
+      for (let z = 0; z <= 2.5; z += 0.01) {
+        if (evalCosmology(z, om0, wPhi, fMet).q >= 0) return z;
+      }
+      return 2.5;
+    }
+
+    function syncM3() {
+      m3.z = parseFloat(document.getElementById('s-z').value);
+      m3.om0 = parseFloat(document.getElementById('s-om0').value);
+      m3.wPhi = parseFloat(document.getElementById('s-wphi').value);
+      m3.fMet = parseFloat(document.getElementById('s-fmet').value);
+      document.getElementById('v-z').textContent = m3.z.toFixed(2);
+      document.getElementById('v-om0').textContent = m3.om0.toFixed(2);
+      document.getElementById('v-wphi').textContent = m3.wPhi.toFixed(2);
+      document.getElementById('v-fmet').textContent = m3.fMet.toFixed(2);
+
+      const c = evalCosmology(m3.z, m3.om0, m3.wPhi, m3.fMet);
+      const zAcc = findZAcc(m3.om0, m3.wPhi, m3.fMet);
+      document.getElementById('m3-zacc-badge').textContent = `Transition z_acc ≈ ${zAcc.toFixed(2)}`;
+      document.getElementById('m3-eq1').innerHTML = `⇒ <span class="tok-out">w<sub>eff</sub>(${m3.z.toFixed(2)})</span> = ((${m3.wPhi.toFixed(2)})(${c.oPhi.toFixed(3)}) − ${c.oMet.toFixed(3)}) / ${c.ode.toFixed(3)} = <strong>${c.wEff.toFixed(4)}</strong>`;
+      document.getElementById('m3-eq2').innerHTML = `⇒ <span class="tok-out">q(${m3.z.toFixed(2)})</span> = ½ [1 + 3(${c.wEff.toFixed(3)})(${c.ode.toFixed(3)})] = <strong>${c.q.toFixed(4)}</strong> (${c.q < 0 ? 'Accelerating' : 'Decelerating'})`;
+
+      const items = [
+        { sym: 'z', cls: 'tok-in', title: 'Cosmological Redshift', val: m3.z.toFixed(2), desc: 'Fractional wavelength stretch z = a₀/a − 1; z = 0 is today, higher z probes earlier cosmic epochs.' },
+        { sym: 'w_eff(z)', cls: 'tok-out', title: 'Effective Dark Sector EOS', val: c.wEff.toFixed(4), desc: 'Density-weighted pressure-to-energy ratio of combined scalar + metric dark energy. Bounded ≥ −1 (no phantom ghost).' },
+        { sym: 'q(z)', cls: 'tok-out', title: 'Deceleration Parameter', val: c.q.toFixed(4), desc: 'Dimensionless expansion acceleration −äa/ȧ². Positive at early matter-dominated times; turns negative (q < 0) at z < z_acc.' },
+        { sym: 'Ω_m(z)', cls: 'tok-st', title: 'Matter Density Parameter', val: c.om.toFixed(3), desc: 'Fraction of critical energy density in pressureless baryons + cold dark matter, scaling as (1+z)³ / E²(z).' },
+        { sym: 'Ω_φ(z)', cls: 'tok-st', title: 'Scalar Field Density Fraction', val: c.oPhi.toFixed(3), desc: 'Remaining un-degraded scalar field energy fraction prior to enthalpy relaxation into the metric reservoir.' },
+        { sym: 'Ω_metric(z)', cls: 'tok-st', title: 'Metric Enthalpy Density Fraction', val: c.oMet.toFixed(3), desc: 'Accumulated cosmological-constant-like metric reservoir (w_metric = −1) driving late-time cosmic acceleration.' }
+      ];
+      document.getElementById('dict-m3').innerHTML = items.map(i => `
+        <div class="rounded-xl bg-[#0d1324] border border-slate-800 p-3.5">
+          <div class="flex justify-between items-center mb-1.5"><span class="${i.cls}">${i.sym}</span><span class="font-math text-xs font-bold text-white">${i.val}</span></div>
+          <div class="text-xs font-bold text-slate-200 mb-1">${i.title}</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">${i.desc}</p>
+        </div>`).join('');
+    }
+    ['s-z', 's-om0', 's-wphi', 's-fmet'].forEach(id => document.getElementById(id).addEventListener('input', () => { m3.playing = false; document.getElementById('m3-play').textContent = 'Resume Sweep'; syncM3(); }));
+
+    // ==================== MODULE IV PHYSICS ====================
+    function m4Derivs(x, y, tTau, lam) {
+      const s = Math.sqrt(1.5);
+      // 3D autonomous system reduced on physical disk x^2 + y^2 <= 1 (Omega_metric = 1 - x^2 - y^2)
+      const dx = -1.5 * x - 0.5 * tTau * x + s * lam * y * y;
+      const dy = -s * lam * x * y - 0.5 * tTau * y;
+      return { dx, dy };
+    }
+
+    function rk4Step(pt, dt, tTau, lam) {
+      const k1 = m4Derivs(pt.x, pt.y, tTau, lam);
+      const k2 = m4Derivs(pt.x + 0.5 * dt * k1.dx, pt.y + 0.5 * dt * k1.dy, tTau, lam);
+      const k3 = m4Derivs(pt.x + 0.5 * dt * k2.dx, pt.y + 0.5 * dt * k2.dy, tTau, lam);
+      const k4 = m4Derivs(pt.x + dt * k3.dx, pt.y + dt * k3.dy, tTau, lam);
+      let nx = pt.x + (dt / 6) * (k1.dx + 2 * k2.dx + 2 * k3.dx + k4.dx);
+      let ny = Math.max(0.001, pt.y + (dt / 6) * (k1.dy + 2 * k2.dy + 2 * k3.dy + k4.dy));
+      const r2 = nx * nx + ny * ny;
+      if (r2 > 0.98) { const sc = Math.sqrt(0.98 / r2); nx *= sc; ny *= sc; }
+      return { x: nx, y: ny };
+    }
+
+    function spawnM4Trajectory(x0, y0) {
+      const r2 = x0 * x0 + y0 * y0;
+      if (r2 > 0.95) { const s = Math.sqrt(0.95 / r2); x0 *= s; y0 *= s; }
+      m4.orbits.push({ pts: [{ x: x0, y: Math.max(0.02, y0) }], color: `hsl(${Math.floor(Math.random() * 140 + 150)}, 85%, 62%)` });
+      if (m4.orbits.length > 7) m4.orbits.shift();
+    }
+
+    function resetM4Trajectories() {
+      m4.orbits = [];
+      spawnM4Trajectory(-0.65, 0.55);
+      spawnM4Trajectory(0.68, 0.50);
+      spawnM4Trajectory(-0.25, 0.85);
+      spawnM4Trajectory(0.45, 0.72);
+    }
+
+    function syncM4() {
+      m4.x = parseFloat(document.getElementById('s-x').value);
+      m4.y = parseFloat(document.getElementById('s-y').value);
+      m4.tTau = parseFloat(document.getElementById('s-ttau').value);
+      m4.lam = parseFloat(document.getElementById('s-lam').value);
+      document.getElementById('v-x').textContent = m4.x.toFixed(2);
+      document.getElementById('v-y').textContent = m4.y.toFixed(2);
+      document.getElementById('v-ttau').textContent = m4.tTau.toFixed(2);
+      document.getElementById('v-lam').textContent = m4.lam.toFixed(2);
+
+      const rawPhi = m4.x * m4.x + m4.y * m4.y;
+      const clamped = rawPhi > 1;
+      const oPhi = Math.min(1, rawPhi);
+      const oMet = Math.max(0, 1 - oPhi);
+      const wPhi = rawPhi > 0 ? (m4.x * m4.x - m4.y * m4.y) / rawPhi : -1;
+      const muX = -1.5 - 0.5 * m4.tTau;
+
+      document.getElementById('m4-stab-badge').textContent = `μ_x = ${muX.toFixed(3)} < 0 (Stable Sink)`;
+      document.getElementById('m4-eq1').innerHTML = `⇒ <span class="tok-out">Ω<sub>metric</sub></span> = 1 − ${rawPhi.toFixed(3)} = <strong>${oMet.toFixed(3)}</strong>${clamped ? ' (clamped)' : ''}, &nbsp; <span class="tok-out">w<sub>φ</sub></span> = <strong>${wPhi.toFixed(3)}</strong>`;
+      document.getElementById('m4-eq2').innerHTML = `⇒ <span class="tok-out">μ<sub>x</sub></span> = −1.5 − 0.5(${m4.tTau.toFixed(2)}) = <strong>${muX.toFixed(4)}</strong> (Exponentially attracts to P*)`;
+
+      const items = [
+        { sym: 'x', cls: 'tok-st', title: 'Normalized Kinetic Coordinate', val: m4.x.toFixed(2), desc: 'Dimensionless scalar velocity x = φ̇ / (√6 M_Pl H). Ranges over [−1, 1]; vanishes at the late-time de Sitter attractor.' },
+        { sym: 'y', cls: 'tok-st', title: 'Normalized Potential Coordinate', val: m4.y.toFixed(2), desc: 'Dimensionless scalar potential variable y = √V(φ) / (√3 M_Pl H) ≥ 0, measuring potential energy density fraction.' },
+        { sym: 'w_φ(x,y)', cls: 'tok-out', title: 'Instantaneous Scalar EOS', val: wPhi.toFixed(3), desc: 'Ratio (x² − y²)/(x² + y²): equals +1 when kinetic-dominated (x ≫ y) and −1 when potential-dominated (y ≫ x).' },
+        { sym: 'τ̃', cls: 'tok-in', title: 'Dimensionless Relaxation Rate', val: m4.tTau.toFixed(2), desc: 'Ratio of Hubble time to metric relaxation time τ̃ = (H τ_rel)⁻¹. Controls how rapidly enthalpy drains into Ω_metric.' },
+        { sym: 'P*', cls: 'tok-out', title: 'De Sitter Metric Attractor', val: '(0, 0, 1)', desc: 'Globally attracting fixed point (x*, y*, Ω_metric*) = (0, 0, 1) where scalar kinetic/potential energy fully relaxes into metric dark energy.' },
+        { sym: 'μ_x', cls: 'tok-out', title: 'Jacobian Stability Eigenvalue', val: muX.toFixed(3), desc: 'Linearized eigenvalue μ_x = −3/2 − τ̃/2 along x at P*. Strictly negative for all τ̃ > 0, guaranteeing asymptotic stability.' }
+      ];
+      document.getElementById('dict-m4').innerHTML = items.map(i => `
+        <div class="rounded-xl bg-[#0d1324] border border-slate-800 p-3.5">
+          <div class="flex justify-between items-center mb-1.5"><span class="${i.cls}">${i.sym}</span><span class="font-math text-xs font-bold text-white">${i.val}</span></div>
+          <div class="text-xs font-bold text-slate-200 mb-1">${i.title}</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">${i.desc}</p>
+        </div>`).join('');
+    }
+    ['s-x', 's-y', 's-ttau', 's-lam'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+      syncM4();
+      if (id === 's-x' || id === 's-y') spawnM4Trajectory(m4.x, m4.y);
+    }));
+
+    // ==================== CANVAS DRAWING ====================
+    function prepCanvas(id) {
+      const c = document.getElementById(id);
+      if (!c) return null;
+      const r = c.parentElement.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) {
+        c.width = Math.round(r.width * dpr);
+        c.height = Math.round(r.height * dpr);
+      }
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: r.width, h: r.height };
+    }
+
+    function drawM3() {
+      // Left Plot: w_eff(z) & q(z)
+      const L = prepCanvas('c-m3-left');
+      if (L) {
+        const { ctx, w, h } = L;
+        ctx.clearRect(0, 0, w, h);
+        const pL = 38, pR = 16, pT = 22, pB = h - 24, pW = w - pL - pR, pH = pB - pT;
+        const yToPx = val => pT + ((0.7 - val) / 1.9) * pH; // range [-1.2, +0.7]
+        const zToPx = z => pL + ((2.5 - z) / 2.5) * pW; // z=2.5 left -> z=0 right
+
+        // Reference lines: q=0 and w=-1
+        ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+        [0, -1].forEach(ref => {
+          ctx.beginPath(); ctx.moveTo(pL, yToPx(ref)); ctx.lineTo(pL + pW, yToPx(ref)); ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono';
+        ctx.fillText('q=0', 8, yToPx(0) + 3);
+        ctx.fillText('w=-1', 6, yToPx(-1) + 3);
+        ctx.fillText('z=2.5', pL, pB + 14);
+        ctx.fillText('z=0 (Today)', pL + pW - 62, pB + 14);
+
+        // Curves
+        ['wEff', 'q'].forEach((key, idx) => {
+          ctx.strokeStyle = idx === 0 ? '#c084fc' : '#fbbf24';
+          ctx.lineWidth = 2.4; ctx.beginPath();
+          for (let i = 0; i <= 100; i++) {
+            const zv = 2.5 * (1 - i / 100);
+            const val = evalCosmology(zv, m3.om0, m3.wPhi, m3.fMet)[key];
+            const px = zToPx(zv), py = yToPx(val);
+            i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        });
+
+        // Current z marker
+        const cur = evalCosmology(m3.z, m3.om0, m3.wPhi, m3.fMet);
+        const cx = zToPx(m3.z);
+        ctx.strokeStyle = 'rgba(56,189,248,0.6)'; ctx.beginPath(); ctx.moveTo(cx, pT); ctx.lineTo(cx, pB); ctx.stroke();
+        [[cur.wEff, '#c084fc'], [cur.q, '#fbbf24']].forEach(([v, col]) => {
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, yToPx(v), 4.5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = '#c084fc'; ctx.fillText('— w_eff(z)', pL + 8, 14);
+        ctx.fillStyle = '#fbbf24'; ctx.fillText('— q(z)', pL + 88, 14);
+      }
+
+      // Right Plot: Density Budget Bar + Expanding Scale Factor Grid
+      const R = prepCanvas('c-m3-right');
+      if (R) {
+        const { ctx, w, h } = R;
+        ctx.clearRect(0, 0, w, h);
+        const cur = evalCosmology(m3.z, m3.om0, m3.wPhi, m3.fMet);
+        const barX = 28, barW = 54, barT = 26, barH = h - 48;
+
+        // Stacked Bar
+        const hMet = barH * cur.oMet, hPhi = barH * cur.oPhi, hMat = barH * cur.om;
+        ctx.fillStyle = '#34d399'; ctx.fillRect(barX, barT, barW, hMet);
+        ctx.fillStyle = '#c084fc'; ctx.fillRect(barX, barT + hMet, barW, hPhi);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(barX, barT + hMet + hPhi, barW, hMat);
+        ctx.strokeStyle = '#475569'; ctx.strokeRect(barX, barT, barW, barH);
+
+        ctx.font = '10px JetBrains Mono';
+        ctx.fillStyle = '#34d399'; ctx.fillText(`Ω_met ${(cur.oMet * 100).toFixed(0)}%`, barX + barW + 10, barT + 14);
+        ctx.fillStyle = '#c084fc'; ctx.fillText(`Ω_φ   ${(cur.oPhi * 100).toFixed(0)}%`, barX + barW + 10, barT + hMet + 14);
+        ctx.fillStyle = '#38bdf8'; ctx.fillText(`Ω_m   ${(cur.om * 100).toFixed(0)}%`, barX + barW + 10, barT + hMet + hPhi + 14);
+
+        // Scale factor a(t) grid on right half
+        const gx = w * 0.68, gy = h * 0.52;
+        const aScale = 1 / (1 + m3.z); // a(z) in (0.28, 1.0]
+        const pulse = 1 + 0.04 * Math.sin(m3.gridPhase) * (cur.q < 0 ? 1.8 : 0.5);
+        const boxSize = Math.min(w * 0.42, h * 0.68) * (0.35 + 0.65 * aScale) * pulse;
+
+        ctx.strokeStyle = cur.q < 0 ? 'rgba(52,211,153,0.55)' : 'rgba(56,189,248,0.45)';
+        ctx.lineWidth = 1.2;
+        const cells = 4;
+        for (let i = 0; i <= cells; i++) {
+          const offset = -boxSize / 2 + (i / cells) * boxSize;
+          ctx.beginPath(); ctx.moveTo(gx - boxSize / 2, gy + offset); ctx.lineTo(gx + boxSize / 2, gy + offset); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(gx + offset, gy - boxSize / 2); ctx.lineTo(gx + offset, gy + boxSize / 2); ctx.stroke();
+        }
+        ctx.fillStyle = cur.q < 0 ? '#34d399' : '#38bdf8';
+        ctx.textAlign = 'center';
+        ctx.fillText(`a(z) = ${aScale.toFixed(2)} (${cur.q < 0 ? 'Accelerated' : 'Decelerated'})`, gx, h - 10);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    function drawM4() {
+      // Left Plot: Isometric 3D Phase Portrait (x, y, Omega_metric)
+      const L = prepCanvas('c-m4-left');
+      if (L) {
+        const { ctx, w, h } = L;
+        ctx.clearRect(0, 0, w, h);
+        const cx = w * 0.5, cy = h * 0.72, rx = w * 0.36, ry = h * 0.16, zH = h * 0.54;
+        const proj = (x, y, om) => ({
+          px: cx + x * rx - y * rx * 0.32,
+          py: cy + y * ry - om * zH
+        });
+
+        // Base disk (Omega_metric = 0) & Top Attractor P* = (0, 0, 1)
+        ctx.strokeStyle = 'rgba(71,85,105,0.6)'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const a = (i / 40) * Math.PI;
+          const p = proj(Math.cos(a), Math.sin(a), 0);
+          i === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py);
+        }
+        ctx.stroke();
+
+        // Paraboloid wireframe ribs
+        [-0.7, 0, 0.7].forEach(x0 => {
+          ctx.strokeStyle = 'rgba(51,65,85,0.45)'; ctx.beginPath();
+          for (let j = 0; j <= 20; j++) {
+            const yv = (j / 20) * Math.sqrt(Math.max(0, 1 - x0 * x0));
+            const p = proj(x0, yv, 1 - x0 * x0 - yv * yv);
+            j === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py);
+          }
+          ctx.stroke();
+        });
+
+        // RK4 Orbits
+        m4.orbits.forEach(orb => {
+          if (orb.pts.length < 2) return;
+          ctx.strokeStyle = orb.color; ctx.lineWidth = 2; ctx.beginPath();
+          orb.pts.forEach((pt, idx) => {
+            const p = proj(pt.x, pt.y, Math.max(0, 1 - pt.x * pt.x - pt.y * pt.y));
+            idx === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py);
+          });
+          ctx.stroke();
+          const last = orb.pts[orb.pts.length - 1];
+          const lp = proj(last.x, last.y, Math.max(0, 1 - last.x * last.x - last.y * last.y));
+          ctx.fillStyle = orb.color; ctx.beginPath(); ctx.arc(lp.px, lp.py, 3.5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Attractor P* = (0, 0, 1)
+        const pStar = proj(0, 0, 1);
+        ctx.fillStyle = '#34d399'; ctx.shadowColor = '#34d399'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(pStar.px, pStar.py, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.font = 'bold 11px JetBrains Mono'; ctx.fillText('P* = (0, 0, 1)', pStar.px + 8, pStar.py + 4);
+      }
+
+      // Right Plot: Exponential decay x(N), y(N) & Eigenvalue Bar
+      const R = prepCanvas('c-m4-right');
+      if (R) {
+        const { ctx, w, h } = R;
+        ctx.clearRect(0, 0, w, h);
+        const pL = 36, pR = 16, pT = 26, pB = h - 24, pW = w - pL - pR, pH = pB - pT;
+        const midY = pT + pH * 0.5;
+        ctx.strokeStyle = '#334155'; ctx.beginPath();
+        ctx.moveTo(pL, pT); ctx.lineTo(pL, pB); ctx.moveTo(pL, midY); ctx.lineTo(pL + pW, midY); ctx.stroke();
+
+        // Simulate 4 e-folds from slider (m4.x, m4.y)
+        let sim = { x: m4.x, y: m4.y };
+        const traj = [{ ...sim }];
+        for (let i = 0; i < 80; i++) { sim = rk4Step(sim, 0.05, m4.tTau, m4.lam); traj.push({ ...sim }); }
+
+        [['x', '#fbbf24'], ['y', '#38bdf8']].forEach(([k, col]) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath();
+          traj.forEach((pt, idx) => {
+            const px = pL + (idx / 80) * pW, py = midY - pt[k] * (pH * 0.45);
+            idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        });
+
+        ctx.font = '10px JetBrains Mono';
+        ctx.fillStyle = '#fbbf24'; ctx.fillText('— x(N) Kinetic', pL + 8, 15);
+        ctx.fillStyle = '#38bdf8'; ctx.fillText('— y(N) Potential', pL + 115, 15);
+        ctx.fillStyle = '#94a3b8'; ctx.fillText('e-folds N = ln a →', pL + pW - 105, pB + 14);
+      }
+    }
+
+    // Click on Phase Portrait to seed a new trajectory
+    document.getElementById('c-m4-left').addEventListener('click', e => {
+      const rect = e.target.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2.1;
+      const ny = Math.max(0.05, 0.85 - ((e.clientY - rect.top) / rect.height) * 0.9);
+      spawnM4Trajectory(Math.max(-0.85, Math.min(0.85, nx)), Math.min(0.88, ny));
+    });
+
+    let lastT = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+
+      if (activeTab === 'm3') {
+        m3.gridPhase += dt * 3.5;
+        if (m3.playing) {
+          m3.z += m3.sweepDir * dt * 0.35;
+          if (m3.z <= 0) { m3.z = 0; m3.sweepDir = 1; }
+          if (m3.z >= 2.5) { m3.z = 2.5; m3.sweepDir = -1; }
+          document.getElementById('s-z').value = m3.z.toFixed(2);
+          syncM3();
+        }
+        drawM3();
+      } else {
+        m4.orbits.forEach(orb => {
+          const last = orb.pts[orb.pts.length - 1];
+          if (last.x * last.x + last.y * last.y > 0.0004) {
+            orb.pts.push(rk4Step(last, dt * 0.9, m4.tTau, m4.lam));
+            if (orb.pts.length > 140) orb.pts.shift();
+          }
+        });
+        drawM4();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    window.onload = () => {
+      syncM3();
+      syncM4();
+      resetM4Trajectories();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>

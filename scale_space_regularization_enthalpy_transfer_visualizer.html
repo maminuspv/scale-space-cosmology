@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scale-Space Regularization &amp; Enthalpy Transfer — Interactive Visualizer (Modules I &amp; II)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #060913;
+      color: #e2e8f0;
+      background-image:
+        radial-gradient(circle at 12% 12%, rgba(56, 189, 248, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 88%, rgba(251, 191, 36, 0.07) 0%, transparent 45%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    .font-math {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Consistent Color-Coding Tokens:
+       - Inputs / Parameters: Cyan (#38bdf8)
+       - Field / State Variables: Amber (#fbbf24)
+       - Derived / Output Quantities: Emerald (#34d399)
+    */
+    .tok-in {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.13);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 0.375rem;
+      padding: 0.08rem 0.42rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .tok-field {
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.13);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 0.375rem;
+      padding: 0.08rem 0.42rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .tok-out {
+      color: #34d399;
+      background: rgba(52, 211, 153, 0.13);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 0.375rem;
+      padding: 0.08rem 0.42rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .eq-box {
+      background: rgba(6, 9, 19, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.75);
+      border-radius: 0.75rem;
+      padding: 0.85rem 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      overflow-x: auto;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #1e2947;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].slider-in::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #060913;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+    }
+    input[type="range"].slider-field::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fbbf24;
+      border: 2px solid #060913;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.65);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Color Legend Bar -->
+  <header class="sticky top-0 z-40 bg-[#080c1a]/95 backdrop-blur-md border-b border-slate-800 shadow-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-400/40 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Scale-Space Metric Enthalpy Degradation</h1>
+            <p class="text-xs text-slate-400">Interactive Visual Study Guide &amp; Open Calculator — Modules I &amp; II</p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3">
+          <nav class="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800" role="tablist">
+            <button id="tab-btn-mod1" onclick="switchModuleTab('mod1')" role="tab" aria-selected="true"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 shadow-sm cursor-pointer">
+              <span>Module I: Scale-Space Regularization</span>
+            </button>
+            <button id="tab-btn-mod2" onclick="switchModuleTab('mod2')" role="tab" aria-selected="false"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer">
+              <span>Module II: Enthalpy &amp; Energy Transfer (Q<sup>ν</sup>)</span>
+            </button>
+          </nav>
+
+          <!-- Color Coding Key -->
+          <div class="hidden xl:flex items-center gap-2 text-[11px] bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-800">
+            <span class="tok-in">Inputs / Params</span>
+            <span class="tok-field">Field Variables</span>
+            <span class="tok-out">Derived Outputs</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =================================================================== -->
+    <!-- MODULE I: SCALE-SPACE REGULARIZATION                                -->
+    <!-- =================================================================== -->
+    <section id="panel-mod1" class="space-y-6">
+
+      <!-- Top Control & Live Equation Substitution Banner -->
+      <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-5 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-800">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Module I • Spatial Coarse-Graining &amp; Klein-Gordon Damping</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Gaussian Scale-Space Kernel &amp; Metric Friction Enhancement</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="mod1-play-btn" onclick="togglePlay('mod1')" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 text-xs font-bold transition cursor-pointer">
+              Pause Animation
+            </button>
+            <button onclick="resetMod1()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition cursor-pointer">
+              Reset Oscillator
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Color-Coded Equations -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="eq-box space-y-1.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-sans font-semibold">1. Scale-Space Kernel Transfer Function</div>
+            <div class="text-slate-200">
+              <span class="tok-out">W(k, σ)</span> = exp( −<span class="tok-in">k</span>² <span class="tok-in">σ</span>² / 2 )
+            </div>
+            <div id="mod1-live-eq1" class="text-xs text-emerald-300 pt-1">
+              <!-- Populated live -->
+            </div>
+          </div>
+
+          <div class="eq-box space-y-1.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-sans font-semibold">2. Scale-Space Regularized Klein-Gordon Equation</div>
+            <div class="text-slate-200">
+              <span class="tok-out">φ̈</span> + 3 <span class="tok-in">H</span> <span class="tok-in">α<sub>σ</sub></span> <span class="tok-field">φ̇</span> + <span class="tok-in">V′(φ)</span> = 0
+            </div>
+            <div id="mod1-live-eq2" class="text-xs text-emerald-300 pt-1">
+              <!-- Populated live -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual-Panel Interactive HTML5 Canvas Simulation -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Canvas Panel A: Fourier Kernel W(k, sigma) & Spatial Packet Smoothing -->
+        <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-4 shadow-xl flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-white">Panel A: Kernel Transfer <span class="tok-out">W(k, σ)</span> &amp; Spatial UV Smoothing</h3>
+            <span class="text-[11px] font-math text-slate-400">Fourier + Real Space</span>
+          </div>
+          <div class="relative h-72 sm:h-80 rounded-xl bg-[#060913] border border-slate-800 overflow-hidden">
+            <canvas id="canvas-mod1-a"></canvas>
+          </div>
+          <p class="text-xs text-slate-400 mt-2.5 leading-relaxed">
+            Top half plots <span class="tok-out">W(k, σ)</span> vs. wavenumber <span class="tok-in">k</span> (marker shows your selected mode). Bottom half compares the unsmoothed field (dashed slate) against the coarse-grained wave packet (cyan).
+          </p>
+        </div>
+
+        <!-- Canvas Panel B: Klein-Gordon Field Oscillator phi(t) -->
+        <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-4 shadow-xl flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-white">Panel B: Scalar Field <span class="tok-field">φ(t)</span> Damping Comparison</h3>
+            <span class="text-[11px] font-math text-slate-400">Standard 3H vs. 3Hα<sub>σ</sub></span>
+          </div>
+          <div class="relative h-72 sm:h-80 rounded-xl bg-[#060913] border border-slate-800 overflow-hidden">
+            <canvas id="canvas-mod1-b"></canvas>
+          </div>
+          <p class="text-xs text-slate-400 mt-2.5 leading-relaxed">
+            Compares standard Hubble friction <span class="font-math text-slate-300">3H</span> (dashed gray) against scale-space metric friction <span class="font-math text-amber-300">3Hα<sub>σ</sub></span> (solid amber). Increasing <span class="tok-in">α<sub>σ</sub></span> rapidly damps <span class="tok-field">φ̇</span> into slow roll.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Parameter Controls for Module I -->
+      <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-cyan-300">Module I Open Calculator Controls</h3>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setMod1Preset(0.25, 2.0, 1.0, 0.6, 1.2)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 cursor-pointer">
+              Preset: Unsmoothed GR (σ → 0, α<sub>σ</sub> = 1)
+            </button>
+            <button onclick="setMod1Preset(1.35, 2.2, 2.6, 0.8, 1.5)" class="px-2.5 py-1 rounded-lg bg-cyan-950/50 hover:bg-cyan-900/50 border border-cyan-500/35 text-xs text-cyan-200 cursor-pointer">
+              Preset: Strong Metric Regularization
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- sigma -->
+          <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="m1-sigma" class="text-xs font-bold text-cyan-300">Smoothing <span class="tok-in">σ</span></label>
+              <span id="m1-sigma-val" class="font-math text-xs font-bold text-white">1.00 Mpc</span>
+            </div>
+            <input id="m1-sigma" type="range" min="0.05" max="2.50" step="0.05" value="1.00" class="w-full slider-in" />
+            <div class="text-[11px] text-slate-400">Coarse-graining scale</div>
+          </div>
+
+          <!-- k -->
+          <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="m1-k" class="text-xs font-bold text-cyan-300">Wavenumber <span class="tok-in">k</span></label>
+              <span id="m1-k-val" class="font-math text-xs font-bold text-white">1.80 Mpc⁻¹</span>
+            </div>
+            <input id="m1-k" type="range" min="0.10" max="4.00" step="0.05" value="1.80" class="w-full slider-in" />
+            <div class="text-[11px] text-slate-400">Comoving mode wavenumber</div>
+          </div>
+
+          <!-- alpha_sigma -->
+          <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="m1-alpha" class="text-xs font-bold text-cyan-300">Friction <span class="tok-in">α<sub>σ</sub></span></label>
+              <span id="m1-alpha-val" class="font-math text-xs font-bold text-white">2.00</span>
+            </div>
+            <input id="m1-alpha" type="range" min="1.00" max="5.00" step="0.10" value="2.00" class="w-full slider-in" />
+            <div class="text-[11px] text-slate-400">Metric drag multiplier</div>
+          </div>
+
+          <!-- H -->
+          <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="m1-h" class="text-xs font-bold text-cyan-300">Hubble <span class="tok-in">H</span></label>
+              <span id="m1-h-val" class="font-math text-xs font-bold text-white">0.70 H₀</span>
+            </div>
+            <input id="m1-h" type="range" min="0.20" max="2.00" step="0.05" value="0.70" class="w-full slider-in" />
+            <div class="text-[11px] text-slate-400">Background expansion rate</div>
+          </div>
+
+          <!-- V'(phi) -->
+          <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="m1-vprime" class="text-xs font-bold text-cyan-300">Slope <span class="tok-in">V′(φ)</span></label>
+              <span id="m1-vprime-val" class="font-math text-xs font-bold text-white">1.20</span>
+            </div>
+            <input id="m1-vprime" type="range" min="0.10" max="3.00" step="0.10" value="1.20" class="w-full slider-in" />
+            <div class="text-[11px] text-slate-400">Potential restoring stiffness</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Module I Variable Dictionary Cards -->
+      <div class="space-y-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          Module I Variable Dictionary &amp; Live Readouts
+        </h3>
+        <div id="mod1-dict-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated dynamically with live numerical readouts -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE II: ENTHALPY & ENERGY TRANSFER (Q^nu)                        -->
+    <!-- =================================================================== -->
+    <section id="panel-mod2" class="hidden space-y-6">
+
+      <!-- Top Control & Live Equation Substitution Banner -->
+      <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-5 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-800">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Module II • Covariant Conservation &amp; Metric Enthalpy Reservoir</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Scalar Enthalpy Degradation <span class="tok-out">Q<sub>0</sub></span> &amp; Reservoir Growth <span class="tok-field">ρ<sub>metric</sub></span></h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="mod2-play-btn" onclick="togglePlay('mod2')" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 text-xs font-bold transition cursor-pointer">
+              Pause Simulation
+            </button>
+            <button onclick="resetMod2()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition cursor-pointer">
+              Reset Reservoirs
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Color-Coded Equations -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="eq-box space-y-1.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-sans font-semibold">1. Volumetric Enthalpy &amp; Transfer Rate</div>
+            <div class="text-slate-200">
+              <span class="tok-out">h<sub>φ</sub></span> = <span class="tok-field">ρ<sub>φ</sub></span> + <span class="tok-out">p<sub>φ</sub></span> = (1 + <span class="tok-in">w<sub>φ</sub></span>)<span class="tok-field">ρ<sub>φ</sub></span>, &nbsp;
+              <span class="tok-out">Q<sub>0</sub></span> = <span class="tok-out">h<sub>φ</sub></span> / <span class="tok-in">τ<sub>rel</sub></span>
+            </div>
+            <div id="mod2-live-eq1" class="text-xs text-emerald-300 pt-1">
+              <!-- Populated live -->
+            </div>
+          </div>
+
+          <div class="eq-box space-y-1.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-sans font-semibold">2. Metric Enthalpy Fluid Continuity (w<sub>metric</sub> = −1)</div>
+            <div class="text-slate-200">
+              <span class="tok-out">ρ̇<sub>metric</sub></span> + 3<span class="tok-in">H</span>(1 + w<sub>metric</sub>)<span class="tok-field">ρ<sub>metric</sub></span> = +<span class="tok-out">Q<sub>0</sub></span> &nbsp;⇒&nbsp; <span class="tok-out">ρ̇<sub>metric</sub></span> = +<span class="tok-out">Q<sub>0</sub></span>
+            </div>
+            <div id="mod2-live-eq2" class="text-xs text-emerald-300 pt-1">
+              <!-- Populated live -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Integrated Dual-View HTML5 Canvas Simulation for Module II -->
+      <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h3 class="text-sm font-bold text-white">Coupled Energy Reservoirs (<span class="tok-field">ρ<sub>φ</sub></span> → <span class="tok-field">ρ<sub>metric</sub></span>) &amp; Cosmic Time Evolution</h3>
+          <span id="mod2-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-math font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+            Active Enthalpy Flow: Q₀ &gt; 0
+          </span>
+        </div>
+        <div class="relative h-80 sm:h-96 rounded-xl bg-[#060913] border border-slate-800 overflow-hidden">
+          <canvas id="canvas-mod2"></canvas>
+        </div>
+        <p class="text-xs text-slate-400 mt-2.5 leading-relaxed">
+          <strong>Left:</strong> Coupled reservoirs showing the active enthalpy fraction <span class="tok-out">h<sub>φ</sub> = (1 + w<sub>φ</sub>)ρ<sub>φ</sub></span> draining into <span class="tok-field">ρ<sub>metric</sub></span> at rate <span class="tok-out">Q<sub>0</sub></span>. Click <strong>"Λ Limit (w<sub>φ</sub> = −1)"</strong> below to watch <span class="tok-out">h<sub>Λ</sub> → 0</span> and halt the particle stream completely. <strong>Right:</strong> Real-time curves of <span class="tok-field">ρ<sub>φ</sub>(t)</span>, <span class="tok-field">ρ<sub>metric</sub>(t)</span>, and <span class="tok-out">Q<sub>0</sub>(t)</span>.
+        </p>
+      </div>
+
+      <!-- Interactive Parameter Controls for Module II -->
+      <div class="rounded-2xl bg-[#0d1324] border border-slate-800 p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-amber-300">Module II Open Calculator Controls</h3>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setMod2LambdaLimit()" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-xs font-bold text-emerald-200 transition cursor-pointer">
+              Λ Limit (w<sub>φ</sub> = −1 ⇒ h<sub>Λ</sub> = 0, Q<sub>0</sub> = 0)
+            </button>
+            <button onclick="setMod2Preset(1.2, 0.35, 1.0, 0.65)" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 transition cursor-pointer">
+              Preset: Kination-to-Metric Transition (w<sub>φ</sub> = +0.35)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- tau_rel -->
+          <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="m2-tau" class="text-xs font-bold text-cyan-300">Relaxation <span class="tok-in">τ<sub>rel</sub></span></label>
+              <span id="m2-tau-val" class="font-math text-xs font-bold text-white">1.20 Gyr</span>
+            </div>
+            <input id="m2-tau" type="range" min="0.30" max="4.00" step="0.10" value="1.20" class="w-full slider-in" />
+            <div class="text-[11px] text-slate-400">Metric enthalpy decay timescale</div>
+          </div>
+
+          <!-- w_phi -->
+          <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="m2-wphi" class="text-xs font-bold text-cyan-300">Scalar EOS <span class="tok-in">w<sub>φ</sub></span></label>
+              <span id="m2-wphi-val" class="font-math text-xs font-bold text-white">+0.20</span>
+            </div>
+            <input id="m2-wphi" type="range" min="-1.00" max="1.00" step="0.05" value="0.20" class="w-full slider-in" />
+            <div class="text-[11px] text-slate-400">−1 (vacuum) to +1 (stiff kination)</div>
+          </div>
+
+          <!-- Initial rho_phi -->
+          <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="m2-rho0" class="text-xs font-bold text-amber-300">Initial <span class="tok-field">ρ<sub>φ</sub>(0)</span></label>
+              <span id="m2-rho0-val" class="font-math text-xs font-bold text-white">1.00 ρ<sub>c</sub></span>
+            </div>
+            <input id="m2-rho0" type="range" min="0.20" max="2.00" step="0.05" value="1.00" class="w-full slider-field" />
+            <div class="text-[11px] text-slate-400">Starting scalar energy density</div>
+          </div>
+
+          <!-- Hubble H -->
+          <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="m2-h" class="text-xs font-bold text-cyan-300">Hubble <span class="tok-in">H</span></label>
+              <span id="m2-h-val" class="font-math text-xs font-bold text-white">0.65 H₀</span>
+            </div>
+            <input id="m2-h" type="range" min="0.10" max="1.50" step="0.05" value="0.65" class="w-full slider-in" />
+            <div class="text-[11px] text-slate-400">Expansion dilution rate</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Module II Variable Dictionary Cards -->
+      <div class="space-y-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          Module II Variable Dictionary &amp; Live Readouts
+        </h3>
+        <div id="mod2-dict-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated dynamically with live numerical readouts -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // STATE MANAGEMENT & NAVIGATION
+    // =========================================================================
+    let activeTab = 'mod1';
+
+    const mod1State = {
+      playing: true,
+      t: 0,
+      sigma: 1.00,
+      k: 1.80,
+      alpha: 2.00,
+      H: 0.70,
+      vPrime: 1.20,
+      // Oscillator state: standard GR (alpha=1) vs scale-space (alpha)
+      phiStd: 1.0,
+      dphiStd: 0.0,
+      phiReg: 1.0,
+      dphiReg: 0.0,
+      history: [] // stores {t, phiStd, phiReg}
+    };
+
+    const mod2State = {
+      playing: true,
+      t: 0,
+      tauRel: 1.20,
+      wPhi: 0.20,
+      rhoPhiInit: 1.00,
+      H: 0.65,
+      rhoPhi: 1.00,
+      rhoMetric: 0.05,
+      particles: [],
+      history: [] // stores {t, rhoPhi, rhoMetric, Q0}
+    };
+
+    function switchModuleTab(tab) {
+      activeTab = tab;
+      const p1 = document.getElementById('panel-mod1');
+      const p2 = document.getElementById('panel-mod2');
+      const b1 = document.getElementById('tab-btn-mod1');
+      const b2 = document.getElementById('tab-btn-mod2');
+
+      if (tab === 'mod1') {
+        p1.classList.remove('hidden');
+        p2.classList.add('hidden');
+        b1.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 shadow-sm cursor-pointer';
+        b2.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer';
+      } else {
+        p2.classList.remove('hidden');
+        p1.classList.add('hidden');
+        b2.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-amber-500/20 text-amber-200 border border-amber-500/40 shadow-sm cursor-pointer';
+        b1.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer';
+      }
+      resizeAllCanvases();
+    }
+
+    function togglePlay(mod) {
+      if (mod === 'mod1') {
+        mod1State.playing = !mod1State.playing;
+        document.getElementById('mod1-play-btn').textContent = mod1State.playing ? 'Pause Animation' : 'Resume Animation';
+      } else {
+        mod2State.playing = !mod2State.playing;
+        document.getElementById('mod2-play-btn').textContent = mod2State.playing ? 'Pause Simulation' : 'Resume Simulation';
+      }
+    }
+
+    // =========================================================================
+    // MODULE I: LOGIC, PRESETS & VARIABLE DICTIONARY
+    // =========================================================================
+    function resetMod1() {
+      mod1State.t = 0;
+      mod1State.phiStd = 1.0;
+      mod1State.dphiStd = 0.0;
+      mod1State.phiReg = 1.0;
+      mod1State.dphiReg = 0.0;
+      mod1State.history = [];
+    }
+
+    function setMod1Preset(sigma, k, alpha, H, vPrime) {
+      document.getElementById('m1-sigma').value = sigma;
+      document.getElementById('m1-k').value = k;
+      document.getElementById('m1-alpha').value = alpha;
+      document.getElementById('m1-h').value = H;
+      document.getElementById('m1-vprime').value = vPrime;
+      syncMod1Inputs();
+      resetMod1();
+    }
+
+    function syncMod1Inputs() {
+      mod1State.sigma = parseFloat(document.getElementById('m1-sigma').value);
+      mod1State.k = parseFloat(document.getElementById('m1-k').value);
+      mod1State.alpha = parseFloat(document.getElementById('m1-alpha').value);
+      mod1State.H = parseFloat(document.getElementById('m1-h').value);
+      mod1State.vPrime = parseFloat(document.getElementById('m1-vprime').value);
+
+      document.getElementById('m1-sigma-val').textContent = mod1State.sigma.toFixed(2) + ' Mpc';
+      document.getElementById('m1-k-val').textContent = mod1State.k.toFixed(2) + ' Mpc⁻¹';
+      document.getElementById('m1-alpha-val').textContent = mod1State.alpha.toFixed(2);
+      document.getElementById('m1-h-val').textContent = mod1State.H.toFixed(2) + ' H₀';
+      document.getElementById('m1-vprime-val').textContent = mod1State.vPrime.toFixed(2);
+    }
+
+    ['m1-sigma', 'm1-k', 'm1-alpha', 'm1-h', 'm1-vprime'].forEach(id => {
+      document.getElementById(id).addEventListener('input', syncMod1Inputs);
+    });
+
+    function stepMod1Physics(dt) {
+      if (!mod1State.playing) return;
+      const subSteps = 6;
+      const h = dt / subSteps;
+      // Harmonic restoring force V'(phi) = omega0^2 * phi where omega0^2 scales with vPrime slider
+      const omegaSq = mod1State.vPrime * 6.5;
+
+      for (let i = 0; i < subSteps; i++) {
+        // Standard Klein-Gordon (alpha_sigma = 1): phi_ddot + 3 H phi_dot + V'(phi) = 0
+        const ddStd = -3.0 * mod1State.H * mod1State.dphiStd - omegaSq * mod1State.phiStd;
+        mod1State.dphiStd += ddStd * h;
+        mod1State.phiStd += mod1State.dphiStd * h;
+
+        // Scale-Space Regularized Klein-Gordon: phi_ddot + 3 H alpha_sigma phi_dot + V'(phi) = 0
+        const ddReg = -3.0 * mod1State.H * mod1State.alpha * mod1State.dphiReg - omegaSq * mod1State.phiReg;
+        mod1State.dphiReg += ddReg * h;
+        mod1State.phiReg += mod1State.dphiReg * h;
+
+        mod1State.t += h;
+      }
+
+      mod1State.history.push({
+        t: mod1State.t,
+        phiStd: mod1State.phiStd,
+        phiReg: mod1State.phiReg
+      });
+      if (mod1State.history.length > 260) {
+        mod1State.history.shift();
+      }
+    }
+
+    function updateMod1Readouts() {
+      const { sigma, k, alpha, H, vPrime, phiReg, dphiReg } = mod1State;
+      const W = Math.exp(-0.5 * k * k * sigma * sigma);
+      // Instantaneous V'(phi) = vPrime * phiReg (using current field amplitude)
+      const instVPrime = vPrime * phiReg;
+      const ddPhi = -3.0 * H * alpha * dphiReg - instVPrime;
+
+      document.getElementById('mod1-live-eq1').innerHTML =
+        `⇒ <span class="tok-out">W(${k.toFixed(2)}, ${sigma.toFixed(2)})</span> = exp(−${(0.5 * k * k * sigma * sigma).toFixed(3)}) = <strong>${W.toFixed(4)}</strong> (${(W * 100).toFixed(1)}% mode amplitude retained)`;
+
+      document.getElementById('mod1-live-eq2').innerHTML =
+        `⇒ <span class="tok-out">φ̈</span> = −3(${H.toFixed(2)})(${alpha.toFixed(2)})(${dphiReg.toFixed(3)}) − (${instVPrime.toFixed(3)}) = <strong>${ddPhi.toFixed(3)}</strong>`;
+
+      const dictItems = [
+        {
+          sym: 'W(k, σ)', cls: 'tok-out', name: 'Gaussian Kernel Transfer Function',
+          val: W.toFixed(4),
+          desc: 'Multiplicative damping factor applied to spatial Fourier modes after coarse-graining the metric over scale σ. Approaches 1 for large-scale modes (k ≪ 1/σ) and 0 for sub-scale UV modes.'
+        },
+        {
+          sym: 'k', cls: 'tok-in', name: 'Comoving Wavenumber',
+          val: k.toFixed(2) + ' Mpc⁻¹',
+          desc: 'Spatial frequency of a cosmological perturbation mode (k = 2π / λ_comoving). High k corresponds to small-scale, short-wavelength metric fluctuations.'
+        },
+        {
+          sym: 'σ', cls: 'tok-in', name: 'Gaussian Smoothing Scale',
+          val: sigma.toFixed(2) + ' Mpc',
+          desc: 'Characteristic physical resolution length of the scale-space filter. Increasing σ erases ultraviolet metric roughness below length scale σ.'
+        },
+        {
+          sym: 'α_σ', cls: 'tok-in', name: 'Metric Friction Enhancement Factor',
+          val: alpha.toFixed(2) + ' (dimensionless)',
+          desc: 'Dimensionless multiplier (α_σ ≥ 1) quantifying extra dissipative drag on the scalar field induced by coarse-grained spacetime geometry. Reduces to standard GR when α_σ = 1.'
+        },
+        {
+          sym: 'φ', cls: 'tok-field', name: 'Scalar Field Amplitude',
+          val: phiReg.toFixed(3) + ' M_Pl',
+          desc: 'Homogeneous background value of the cosmological scalar field driving dark energy / inflation dynamics.'
+        },
+        {
+          sym: 'φ̇', cls: 'tok-field', name: 'Scalar Field Velocity',
+          val: dphiReg.toFixed(3),
+          desc: 'First cosmic-time derivative (dφ/dt). Determines the kinetic energy density ½φ̇² and active volumetric enthalpy h_φ = φ̇².'
+        },
+        {
+          sym: 'φ̈', cls: 'tok-out', name: 'Scalar Field Acceleration',
+          val: ddPhi.toFixed(3),
+          desc: 'Second cosmic-time derivative (d²φ/dt²), governed by the balance between potential slope V′(φ) and enhanced metric friction 3Hα_σφ̇.'
+        },
+        {
+          sym: 'H', cls: 'tok-in', name: 'Hubble Expansion Rate',
+          val: H.toFixed(2) + ' H₀',
+          desc: 'Fractional expansion rate of the FLRW scale factor (H = ȧ/a), setting the baseline cosmological Hubble friction scale.'
+        },
+        {
+          sym: 'V′(φ)', cls: 'tok-in', name: 'Scalar Potential Slope',
+          val: instVPrime.toFixed(3),
+          desc: 'First derivative dV/dφ of the scalar potential. Acts as the restoring force pulling φ toward the potential minimum.'
+        }
+      ];
+
+      const grid = document.getElementById('mod1-dict-grid');
+      grid.innerHTML = dictItems.map(item => `
+        <div class="rounded-xl bg-[#0d1324] border border-slate-800 p-4 flex flex-col justify-between hover:border-slate-700 transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="${item.cls}">${item.sym}</span>
+              <span class="font-math text-xs font-bold text-slate-200 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">${item.val}</span>
+            </div>
+            <h4 class="text-xs font-bold text-white mb-1">${item.name}</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // MODULE II: LOGIC, PRESETS & VARIABLE DICTIONARY
+    // =========================================================================
+    function initMod2Particles() {
+      mod2State.particles = [];
+      for (let i = 0; i < 28; i++) {
+        mod2State.particles.push({
+          progress: Math.random(),
+          offsetY: (Math.random() - 0.5) * 26,
+          size: 2.2 + Math.random() * 2.2
+        });
+      }
+    }
+
+    function resetMod2() {
+      mod2State.t = 0;
+      mod2State.rhoPhi = mod2State.rhoPhiInit;
+      mod2State.rhoMetric = 0.05;
+      mod2State.history = [];
+    }
+
+    function setMod2LambdaLimit() {
+      document.getElementById('m2-wphi').value = -1.00;
+      syncMod2Inputs();
+    }
+
+    function setMod2Preset(tau, wPhi, rho0, H) {
+      document.getElementById('m2-tau').value = tau;
+      document.getElementById('m2-wphi').value = wPhi;
+      document.getElementById('m2-rho0').value = rho0;
+      document.getElementById('m2-h').value = H;
+      syncMod2Inputs();
+      resetMod2();
+    }
+
+    function syncMod2Inputs() {
+      mod2State.tauRel = parseFloat(document.getElementById('m2-tau').value);
+      mod2State.wPhi = parseFloat(document.getElementById('m2-wphi').value);
+      const newRho0 = parseFloat(document.getElementById('m2-rho0').value);
+      if (Math.abs(newRho0 - mod2State.rhoPhiInit) > 1e-4) {
+        mod2State.rhoPhiInit = newRho0;
+        resetMod2();
+      }
+      mod2State.H = parseFloat(document.getElementById('m2-h').value);
+
+      document.getElementById('m2-tau-val').textContent = mod2State.tauRel.toFixed(2) + ' Gyr';
+      document.getElementById('m2-wphi-val').textContent = (mod2State.wPhi >= 0 ? '+' : '') + mod2State.wPhi.toFixed(2);
+      document.getElementById('m2-rho0-val').textContent = mod2State.rhoPhiInit.toFixed(2) + ' ρ_c';
+      document.getElementById('m2-h-val').textContent = mod2State.H.toFixed(2) + ' H₀';
+    }
+
+    ['m2-tau', 'm2-wphi', 'm2-rho0', 'm2-h'].forEach(id => {
+      document.getElementById(id).addEventListener('input', syncMod2Inputs);
+    });
+
+    function stepMod2Physics(dt) {
+      if (!mod2State.playing) return;
+      const { tauRel, wPhi, H } = mod2State;
+      const simDt = dt * 0.65;
+
+      // Enthalpy density h_phi = rho_phi + p_phi = (1 + w_phi) * rho_phi
+      const hPhi = Math.max(0, (1.0 + wPhi) * mod2State.rhoPhi);
+      const Q0 = hPhi / tauRel;
+
+      // Coupled continuity equations:
+      // d(rho_phi)/dt = -3 H (1 + w_phi) rho_phi - Q0
+      // d(rho_metric)/dt = +Q0 (since w_metric = -1 => 1 + w_metric = 0)
+      const dRhoPhi = (-3.0 * H * hPhi - Q0) * simDt;
+      const dRhoMetric = (+Q0) * simDt;
+
+      mod2State.rhoPhi = Math.max(0.001, mod2State.rhoPhi + dRhoPhi);
+      mod2State.rhoMetric = Math.min(2.5, mod2State.rhoMetric + dRhoMetric);
+      mod2State.t += simDt;
+
+      // Auto-loop smoothly if scalar sector has completely drained after long run
+      if (mod2State.t > 14.0) {
+        resetMod2();
+      }
+
+      // Advance glowing flux particles proportional to Q0
+      const speed = Math.min(2.2, Q0 * 1.45);
+      mod2State.particles.forEach(p => {
+        if (speed > 0.002) {
+          p.progress += speed * dt * 0.65;
+          if (p.progress > 1) p.progress -= 1;
+        }
+      });
+
+      mod2State.history.push({
+        t: mod2State.t,
+        rhoPhi: mod2State.rhoPhi,
+        rhoMetric: mod2State.rhoMetric,
+        Q0: Q0
+      });
+      if (mod2State.history.length > 260) {
+        mod2State.history.shift();
+      }
+    }
+
+    function updateMod2Readouts() {
+      const { tauRel, wPhi, H, rhoPhi, rhoMetric } = mod2State;
+      const pPhi = wPhi * rhoPhi;
+      const hPhi = Math.max(0, rhoPhi + pPhi);
+      const Q0 = hPhi / tauRel;
+      const dRhoMetricDt = Q0; // Since w_metric = -1
+
+      const isLambda = Math.abs(wPhi + 1.0) < 0.015;
+      const statusPill = document.getElementById('mod2-status-pill');
+      if (isLambda) {
+        statusPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-math font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        statusPill.textContent = 'Λ Limit Active: h_Λ = 0 ⇒ Q₀ = 0 (Flow Halted)';
+      } else {
+        statusPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-math font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+        statusPill.textContent = `Active Enthalpy Flow: Q₀ = ${Q0.toFixed(4)} ρ_c/Gyr`;
+      }
+
+      document.getElementById('mod2-live-eq1').innerHTML =
+        `⇒ <span class="tok-out">h<sub>φ</sub></span> = ${rhoPhi.toFixed(3)} + (${pPhi.toFixed(3)}) = <strong>${hPhi.toFixed(4)}</strong>, &nbsp; <span class="tok-out">Q<sub>0</sub></span> = ${hPhi.toFixed(4)} / ${tauRel.toFixed(2)} = <strong>${Q0.toFixed(4)}</strong>`;
+
+      document.getElementById('mod2-live-eq2').innerHTML =
+        `⇒ <span class="tok-out">ρ̇<sub>metric</sub></span> = +${Q0.toFixed(4)} ρ_c/Gyr &nbsp;(Current <span class="tok-field">ρ<sub>metric</sub></span> = ${rhoMetric.toFixed(3)} ρ_c)`;
+
+      const dictItems = [
+        {
+          sym: 'T_φ^{μν}', cls: 'tok-field', name: 'Scalar Field Stress-Energy Tensor',
+          val: `diag(${rhoPhi.toFixed(2)}, ${pPhi.toFixed(2)}, ...)`,
+          desc: 'Energy-momentum tensor of the scalar sector. Its divergence ∇_μ T_φ^{μν} = −Q^ν leaks enthalpy into the metric sector while preserving total Bianchi conservation.'
+        },
+        {
+          sym: 'Q^ν', cls: 'tok-out', name: 'Covariant Energy-Momentum Transfer 4-Vector',
+          val: `(${Q0.toFixed(3)}, 0, 0, 0)`,
+          desc: 'Covariant interaction 4-vector mediating energy exchange between the scalar field and emergent metric reservoir: ∇_μ T_metric^{μν} = +Q^ν.'
+        },
+        {
+          sym: 'Q_0', cls: 'tok-out', name: 'Volumetric Energy Transfer Rate',
+          val: Q0.toFixed(4) + ' ρ_c/Gyr',
+          desc: 'Temporal component Q_0 = (ρ_φ + p_φ) / τ_rel. Measures the exact rate at which scalar enthalpy converts into metric dark energy per unit volume.'
+        },
+        {
+          sym: 'ρ_φ', cls: 'tok-field', name: 'Scalar Field Energy Density',
+          val: rhoPhi.toFixed(3) + ' ρ_c',
+          desc: 'Total energy density ½φ̇² + V(φ) stored in the scalar sector. Depletes via both Hubble expansion and enthalpy transfer Q_0.'
+        },
+        {
+          sym: 'p_φ', cls: 'tok-out', name: 'Scalar Field Isotropic Pressure',
+          val: pPhi.toFixed(3) + ' ρ_c',
+          desc: 'Isotropic pressure ½φ̇² − V(φ) = w_φ ρ_φ. Negative when potential-dominated (w_φ < 0) and positive when kinetic-dominated (w_φ > 0).'
+        },
+        {
+          sym: 'h_φ', cls: 'tok-out', name: 'Volumetric Scalar Enthalpy Density',
+          val: hPhi.toFixed(4) + ' ρ_c',
+          desc: 'Thermodynamically active energy density h_φ = ρ_φ + p_φ = φ̇². Only this kinetic enthalpy fraction can degrade into the metric reservoir.'
+        },
+        {
+          sym: 'h_Λ', cls: 'tok-out', name: 'Cosmological Constant Enthalpy Limit',
+          val: isLambda ? '0.0000 (Exact Λ)' : '0 (when w_φ = −1)',
+          desc: 'For a pure cosmological constant (p_Λ = −ρ_Λ), enthalpy vanishes identically (h_Λ = 0 ⇒ Q_0 = 0), locking vacuum energy against further decay.'
+        },
+        {
+          sym: 'τ_rel', cls: 'tok-in', name: 'Metric Enthalpy Relaxation Timescale',
+          val: tauRel.toFixed(2) + ' Gyr',
+          desc: 'Characteristic e-folding time required for scalar enthalpy to thermalize into the emergent metric dark energy reservoir.'
+        },
+        {
+          sym: 'ρ_metric & ρ̇_metric', cls: 'tok-field', name: 'Metric Reservoir Density & Growth Rate',
+          val: `${rhoMetric.toFixed(3)} ρ_c (+${dRhoMetricDt.toFixed(3)}/Gyr)`,
+          desc: 'Emergent dark energy fluid with equation of state w_metric = −1. Because 1 + w_metric = 0, Hubble dilution vanishes and ρ̇_metric = +Q_0.'
+        }
+      ];
+
+      const grid = document.getElementById('mod2-dict-grid');
+      grid.innerHTML = dictItems.map(item => `
+        <div class="rounded-xl bg-[#0d1324] border border-slate-800 p-4 flex flex-col justify-between hover:border-slate-700 transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="${item.cls}">${item.sym}</span>
+              <span class="font-math text-xs font-bold text-slate-200 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">${item.val}</span>
+            </div>
+            <h4 class="text-xs font-bold text-white mb-1">${item.name}</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // CANVAS RENDERING (60 FPS)
+    // =========================================================================
+    function resizeCanvas(canvas) {
+      if (!canvas) return null;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function resizeAllCanvases() {
+      resizeCanvas(document.getElementById('canvas-mod1-a'));
+      resizeCanvas(document.getElementById('canvas-mod1-b'));
+      resizeCanvas(document.getElementById('canvas-mod2'));
+    }
+    window.addEventListener('resize', resizeAllCanvases);
+
+    // Draw Module I Panel A: Fourier Kernel W(k, sigma) + Spatial Wave Packet Smoothing
+    function drawMod1PanelA() {
+      const res = resizeCanvas(document.getElementById('canvas-mod1-a'));
+      if (!res) return;
+      const { ctx, w, h } = res;
+      const { sigma, k, t } = mod1State;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const midY = h * 0.48;
+      // Divider line
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.7)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(12, midY);
+      ctx.lineTo(w - 12, midY);
+      ctx.stroke();
+
+      // --- TOP HALF: W(k, sigma) vs k ---
+      const padL = 42, padR = 18, padT = 22, padB = midY - 22;
+      const plotW = w - padL - padR;
+      const plotH = padB - padT;
+      const kMax = 4.2;
+
+      // Axes
+      ctx.strokeStyle = '#334155';
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padB);
+      ctx.lineTo(padL + plotW, padB);
+      ctx.stroke();
+
+      // Labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillText('W=1', 10, padT + 4);
+      ctx.fillText('W=0', 10, padB);
+      ctx.fillText('k = 0', padL, padB + 13);
+      ctx.fillText('k = 4.0', padL + plotW - 38, padB + 13);
+
+      // Gaussian curve W(k, sigma)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const kv = (i / 120) * kMax;
+        const wVal = Math.exp(-0.5 * kv * kv * sigma * sigma);
+        const px = padL + (kv / kMax) * plotW;
+        const py = padB - wVal * plotH;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Highlight selected wavenumber k
+      const selW = Math.exp(-0.5 * k * k * sigma * sigma);
+      const selX = padL + (k / kMax) * plotW;
+      const selY = padB - selW * plotH;
+
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.7)';
+      ctx.beginPath();
+      ctx.moveTo(selX, padB);
+      ctx.lineTo(selX, selY);
+      ctx.lineTo(padL, selY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath();
+      ctx.arc(selX, selY, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      ctx.fillText(`W(${k.toFixed(2)}, ${sigma.toFixed(2)}) = ${selW.toFixed(3)}`, Math.min(selX + 8, w - 165), Math.max(padT + 12, selY - 6));
+
+      // --- BOTTOM HALF: Spatial Wave Packet (Raw vs Coarse-Grained) ---
+      const spTop = midY + 18;
+      const spBot = h - 16;
+      const spMid = (spTop + spBot) * 0.5;
+      const spAmp = (spBot - spTop) * 0.36;
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillText('Spatial Metric Perturbation δg(x): Raw UV (dashed) vs Smoothed (cyan)', 14, midY + 13);
+
+      // Zero baseline
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.5)';
+      ctx.beginPath();
+      ctx.moveTo(14, spMid);
+      ctx.lineTo(w - 14, spMid);
+      ctx.stroke();
+
+      // Compose base long-wavelength mode (k1=0.6) + selected mode (k) + high UV mode (k3=3.6)
+      const k1 = 0.55;
+      const k3 = 3.6;
+      const w1 = Math.exp(-0.5 * k1 * k1 * sigma * sigma);
+      const w2 = selW;
+      const w3 = Math.exp(-0.5 * k3 * k3 * sigma * sigma);
+
+      // Raw unsmoothed signal
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let px = 14; px <= w - 14; px += 2) {
+        const xNorm = ((px - 14) / (w - 28)) * 14.0;
+        const raw = 0.55 * Math.sin(k1 * xNorm - t * 1.4) +
+                    0.35 * Math.sin(k * xNorm * 2.2 + t * 2.1) +
+                    0.28 * Math.cos(k3 * xNorm * 2.6 - t * 3.0);
+        const py = spMid - raw * spAmp;
+        if (px === 14) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Scale-space smoothed signal
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let px = 14; px <= w - 14; px += 2) {
+        const xNorm = ((px - 14) / (w - 28)) * 14.0;
+        const smooth = 0.55 * w1 * Math.sin(k1 * xNorm - t * 1.4) +
+                       0.35 * w2 * Math.sin(k * xNorm * 2.2 + t * 2.1) +
+                       0.28 * w3 * Math.cos(k3 * xNorm * 2.6 - t * 3.0);
+        const py = spMid - smooth * spAmp;
+        if (px === 14) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // Draw Module I Panel B: Klein-Gordon Oscillator phi(t)
+    function drawMod1PanelB() {
+      const res = resizeCanvas(document.getElementById('canvas-mod1-b'));
+      if (!res) return;
+      const { ctx, w, h } = res;
+      const { history, alpha, H } = mod1State;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 42, padR = 18, padT = 28, padB = h - 24;
+      const plotW = w - padL - padR;
+      const plotH = padB - padT;
+      const midY = padT + plotH * 0.5;
+
+      // Grid & zero axis
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padB);
+      ctx.moveTo(padL, midY);
+      ctx.lineTo(padL + plotW, midY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillText('+φ₀', 12, padT + 6);
+      ctx.fillText('0', 22, midY + 3);
+      ctx.fillText('−φ₀', 12, padB);
+      ctx.fillText('Cosmic Time t →', padL + plotW - 92, padB + 15);
+
+      // Legend top-right
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`--- Standard GR (3H = ${(3 * H).toFixed(2)})`, padL + 10, 16);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(`— Scale-Space (3Hα_σ = ${(3 * H * alpha).toFixed(2)})`, padL + plotW * 0.48, 16);
+
+      if (history.length < 2) return;
+
+      // Draw Standard GR curve
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      history.forEach((pt, idx) => {
+        const px = padL + (idx / 260) * plotW;
+        const py = midY - pt.phiStd * (plotH * 0.44);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw Scale-Space Regularized curve
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      history.forEach((pt, idx) => {
+        const px = padL + (idx / 260) * plotW;
+        const py = midY - pt.phiReg * (plotH * 0.44);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // Current head dots
+      const last = history[history.length - 1];
+      const headX = padL + ((history.length - 1) / 260) * plotW;
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.arc(headX, midY - last.phiStd * (plotH * 0.44), 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(headX, midY - last.phiReg * (plotH * 0.44), 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Draw Module II: Coupled Energy Reservoirs + Time Evolution Plot
+    function drawMod2Canvas() {
+      const res = resizeCanvas(document.getElementById('canvas-mod2'));
+      if (!res) return;
+      const { ctx, w, h } = res;
+      const { rhoPhi, rhoMetric, wPhi, tauRel, particles, history } = mod2State;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const splitX = w * 0.46;
+
+      // Vertical divider between Schematic (left) and Time Plot (right)
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.75)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(splitX, 14);
+      ctx.lineTo(splitX, h - 14);
+      ctx.stroke();
+
+      // =====================================================================
+      // LEFT SIDE: COUPLED ENERGY RESERVOIRS & ENTHALPY FLUX Q_0
+      // =====================================================================
+      const boxW = Math.min(115, splitX * 0.34);
+      const boxH = h * 0.56;
+      const boxY = h * 0.24;
+      const leftBoxX = splitX * 0.10;
+      const rightBoxX = splitX * 0.58;
+
+      const hPhi = Math.max(0, (1.0 + wPhi) * rhoPhi);
+      const Q0 = hPhi / tauRel;
+      const maxCap = 2.0;
+
+      // Helper to draw a tank
+      function drawTank(x, y, bw, bh, fillRatio, enthalpyRatio, borderColor, fillColor, title, subVal) {
+        // Outer tank
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x, y, bw, bh, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Fill level
+        const clampedFill = Math.max(0.02, Math.min(1, fillRatio));
+        const fh = (bh - 6) * clampedFill;
+        const fy = y + bh - 3 - fh;
+
+        ctx.fillStyle = fillColor;
+        ctx.beginPath();
+        ctx.roundRect(x + 3, fy, bw - 6, fh, 7);
+        ctx.fill();
+
+        // Highlight active enthalpy sub-layer inside Scalar tank
+        if (enthalpyRatio > 0.005) {
+          const eh = fh * Math.min(1, enthalpyRatio);
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.42)';
+          ctx.beginPath();
+          ctx.roundRect(x + 3, fy, bw - 6, eh, 6);
+          ctx.fill();
+        }
+
+        // Labels above & below
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, x + bw * 0.5, y - 18);
+
+        ctx.fillStyle = borderColor;
+        ctx.font = 'bold 11px JetBrains Mono, monospace';
+        ctx.fillText(subVal, x + bw * 0.5, y - 5);
+        ctx.textAlign = 'left';
+      }
+
+      const enthalpyFrac = rhoPhi > 0 ? Math.max(0, Math.min(1, (1 + wPhi) / 2)) : 0;
+      drawTank(
+        leftBoxX, boxY, boxW, boxH,
+        rhoPhi / maxCap, enthalpyFrac,
+        '#fbbf24', 'rgba(251, 191, 36, 0.35)',
+        'Scalar Sector', `ρ_φ = ${rhoPhi.toFixed(2)}`
+      );
+
+      drawTank(
+        rightBoxX, boxY, boxW, boxH,
+        rhoMetric / maxCap, 0,
+        '#34d399', 'rgba(52, 211, 153, 0.38)',
+        'Metric Reservoir', `ρ_metric = ${rhoMetric.toFixed(2)}`
+      );
+
+      // Connecting Flux Conduit between Left & Right Tanks
+      const pipeStartX = leftBoxX + boxW;
+      const pipeEndX = rightBoxX;
+      const pipeMidY = boxY + boxH * 0.5;
+
+      ctx.strokeStyle = Q0 > 0.002 ? 'rgba(52, 211, 153, 0.45)' : 'rgba(100, 116, 139, 0.35)';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pipeStartX + 4, pipeMidY);
+      ctx.lineTo(pipeEndX - 4, pipeMidY);
+      ctx.stroke();
+
+      // Conduit Label
+      ctx.textAlign = 'center';
+      ctx.fillStyle = Q0 > 0.002 ? '#34d399' : '#94a3b8';
+      ctx.font = 'bold 10px JetBrains Mono, monospace';
+      ctx.fillText(`Q₀ = ${Q0.toFixed(3)}`, (pipeStartX + pipeEndX) * 0.5, pipeMidY - 16);
+      ctx.fillText(Q0 > 0.002 ? '→→→' : 'HALTED', (pipeStartX + pipeEndX) * 0.5, pipeMidY + 22);
+      ctx.textAlign = 'left';
+
+      // Glowing Energy Particles moving along conduit
+      if (Q0 > 0.002) {
+        particles.forEach(p => {
+          const px = pipeStartX + p.progress * (pipeEndX - pipeStartX);
+          const py = pipeMidY + p.offsetY * 0.16;
+          ctx.fillStyle = '#34d399';
+          ctx.shadowColor = '#34d399';
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(px, py, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        });
+      }
+
+      // Bottom caption on Left side
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillText(`Active Enthalpy h_φ = ${hPhi.toFixed(3)}`, leftBoxX, boxY + boxH + 18);
+
+      // =====================================================================
+      // RIGHT SIDE: LIVE COSMIC TIME EVOLUTION PLOT
+      // =====================================================================
+      const pL = splitX + 44;
+      const pR = w - 18;
+      const pT = 32;
+      const pB = h - 26;
+      const pW = pR - pL;
+      const pH = pB - pT;
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pL, pT);
+      ctx.lineTo(pL, pB);
+      ctx.lineTo(pR, pB);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillText('2.0', splitX + 16, pT + 4);
+      ctx.fillText('1.0', splitX + 16, pT + pH * 0.5 + 3);
+      ctx.fillText('0.0', splitX + 16, pB);
+      ctx.fillText('Cosmic Time t (Gyr) →', pR - 125, pB + 16);
+
+      // Plot Legend
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText('— ρ_φ(t)', pL + 6, 18);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('— ρ_metric(t)', pL + 75, 18);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('--- Q₀(t)', pL + 172, 18);
+
+      if (history.length < 2) return;
+
+      const yMax = 2.0;
+
+      // Helper to plot series
+      function plotSeries(key, color, dashed = false, width = 2.2) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        if (dashed) ctx.setLineDash([4, 3]);
+        else ctx.setLineDash([]);
+        ctx.beginPath();
+        history.forEach((pt, idx) => {
+          const x = pL + (idx / 260) * pW;
+          const val = Math.min(yMax, Math.max(0, pt[key]));
+          const y = pB - (val / yMax) * pH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      plotSeries('rhoPhi', '#fbbf24', false, 2.4);
+      plotSeries('rhoMetric', '#34d399', false, 2.4);
+      plotSeries('Q0', '#38bdf8', true, 1.8);
+    }
+
+    // =========================================================================
+    // MAIN ANIMATION LOOP
+    // =========================================================================
+    let lastFrameTime = performance.now();
+
+    function mainLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (activeTab === 'mod1') {
+        stepMod1Physics(dt);
+        updateMod1Readouts();
+        drawMod1PanelA();
+        drawMod1PanelB();
+      } else {
+        stepMod2Physics(dt);
+        updateMod2Readouts();
+        drawMod2Canvas();
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.onload = function () {
+      initMod2Particles();
+      syncMod1Inputs();
+      syncMod2Inputs();
+      resetMod1();
+      resetMod2();
+      resizeAllCanvases();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>

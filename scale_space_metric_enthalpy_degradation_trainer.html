@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scale-Space Metric Enthalpy Degradation — Math & Seminar Trainer</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp LaTeX mathematical rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cosmos: {
+              950: '#060812',
+              900: '#0b0f1e',
+              850: '#10162b',
+              800: '#161e38',
+              700: '#212c52',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar and subtle astronomical grid background */
+    body {
+      background-color: #060812;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.08) 0%, transparent 45%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* Color-coded mathematical variable badges */
+    .var-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.1rem 0.45rem;
+      border-radius: 0.375rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-width: 1px;
+      vertical-align: baseline;
+    }
+    .var-cyan { background: rgba(6, 182, 212, 0.14); color: #67e8f9; border-color: rgba(6, 182, 212, 0.35); }
+    .var-amber { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .var-violet { background: rgba(168, 85, 247, 0.14); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
+    .var-emerald { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .var-rose { background: rgba(244, 63, 94, 0.14); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
+
+    /* Custom KaTeX spacing */
+    .katex-display {
+      margin: 0.75em 0 !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+
+    /* Hide number input spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="text-slate-100 antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Top Navigation & Mastery Telemetry Header -->
+  <header class="border-b border-slate-800/80 bg-cosmos-900/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-violet-600/20 border border-cyan-500/40 flex items-center justify-center shadow-lg shadow-cyan-500/10 shrink-0">
+          <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Scale-Space Metric Enthalpy Degradation</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Seminar & Peer-Review Drill</span>
+          </div>
+          <p class="text-xs text-slate-400">Cosmological Field Dynamics, Covariant Enthalpy Transfer $Q^\nu$, &amp; 3D Autonomous Stability</p>
+        </div>
+      </div>
+
+      <!-- Streak & Score Telemetry -->
+      <div class="flex items-center gap-2 sm:gap-4 self-start md:self-auto">
+        <div class="px-3 py-1.5 rounded-xl bg-cosmos-850 border border-slate-800 flex items-center gap-2">
+          <span class="text-xs text-slate-400">Streak</span>
+          <span id="stat-streak" class="font-mono text-sm font-bold text-amber-400">0 🔥</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-cosmos-850 border border-slate-800 flex items-center gap-2">
+          <span class="text-xs text-slate-400">Solved</span>
+          <span id="stat-solved" class="font-mono text-sm font-bold text-emerald-400">0 / 0</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-cosmos-850 border border-slate-800 flex items-center gap-2">
+          <span class="text-xs text-slate-400">Accuracy</span>
+          <span id="stat-accuracy" class="font-mono text-sm font-bold text-cyan-400">—%</span>
+        </div>
+        <button id="btn-reset-stats" title="Reset Training Progress" class="p-2 rounded-xl bg-cosmos-850 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Sidebar: Module Selection, Difficulty Tier, & Reference Formula Sheet -->
+    <aside class="lg:col-span-4 space-y-5">
+
+      <!-- Module & Difficulty Controls -->
+      <section class="rounded-2xl bg-cosmos-900/90 border border-slate-800/90 p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">1. Select Cosmology Module</h2>
+          <span class="text-[11px] font-mono text-cyan-400" id="module-mastery-badge">0 mastered</span>
+        </div>
+
+        <div id="module-selector" class="space-y-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-800/80">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">2. Seminar Question Rigor</h2>
+          <div class="grid grid-cols-3 gap-2" id="difficulty-selector">
+            <button data-diff="foundational" class="diff-btn px-3 py-2 rounded-xl text-xs font-semibold border transition text-center">
+              Foundational
+            </button>
+            <button data-diff="seminar" class="diff-btn px-3 py-2 rounded-xl text-xs font-semibold border transition text-center">
+              Seminar
+            </button>
+            <button data-diff="referee" class="diff-btn px-3 py-2 rounded-xl text-xs font-semibold border transition text-center">
+              Referee Defense
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-generate" class="mt-5 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3" />
+          </svg>
+          <span>Generate New Word Problem</span>
+        </button>
+      </section>
+
+      <!-- Color-Coded Theoretical Cheat Sheet / Open Reference -->
+      <section class="rounded-2xl bg-cosmos-900/90 border border-slate-800/90 p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Framework Equations &amp; Color Key</h2>
+          <button id="btn-toggle-cheat" class="text-xs text-cyan-400 hover:text-cyan-300 font-medium">Hide</button>
+        </div>
+
+        <div id="cheat-sheet-body" class="space-y-3 text-xs text-slate-300 leading-relaxed">
+          <div class="p-3 rounded-xl bg-cosmos-850/90 border border-slate-800">
+            <div class="font-semibold text-cyan-300 mb-1">1. Scale-Space Regularized Metric &amp; Klein-Gordon</div>
+            <div class="text-slate-300">
+              $$\tilde{g}_{\mu\nu}(\sigma) = \mathcal{K}_\sigma * g_{\mu\nu}, \quad \ddot{\phi} + 3H\left(1 + \alpha_\sigma\right)\dot{\phi} + V'(\phi) = 0$$
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Scale-space smoothing kernel $\mathcal{K}_\sigma$ introduces effective metric enthalpy friction $\alpha_\sigma$.
+            </p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-cosmos-850/90 border border-slate-800">
+            <div class="font-semibold text-amber-300 mb-1">2. Enthalpy Degradation &amp; Energy Transfer $Q^\nu$</div>
+            <div class="text-slate-300">
+              $$\nabla_\mu T_\phi^{\mu\nu} = -Q^\nu, \quad \nabla_\mu T_{\text{metric}}^{\mu\nu} = +Q^\nu$$
+            </div>
+            <div class="text-slate-300 mt-1">
+              $$Q_0 = \frac{h_\phi}{\tau_{\text{rel}}} = \frac{\rho_\phi + p_\phi}{\tau_{\text{rel}}} = \frac{\dot{\phi}^2}{\tau_{\text{rel}}}$$
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-cosmos-850/90 border border-slate-800">
+            <div class="font-semibold text-violet-300 mb-1">3. Effective EOS $w_{\text{eff}}(z)$ &amp; Deceleration $q(z)$</div>
+            <div class="text-slate-300">
+              $$w_{\text{eff}} = \frac{p_\phi + p_{\text{metric}}}{\rho_\phi + \rho_{\text{metric}}}, \quad q = \frac{1}{2}\left(1 + 3w_{\text{tot}}\right)$$
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-cosmos-850/90 border border-slate-800">
+            <div class="font-semibold text-emerald-300 mb-1">4. 3D Autonomous System $(x, y, \Omega_m)$</div>
+            <div class="text-slate-300">
+              $$x = \frac{\dot{\phi}}{\sqrt{6}H M_{\text{Pl}}}, \quad y = \frac{\sqrt{V}}{\sqrt{3}H M_{\text{Pl}}}, \quad \tilde{\tau} = (H\tau_{\text{rel}})^{-1}, \quad \lambda = -\frac{M_{\text{Pl}} V'}{V}$$
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Main Panel: Interactive Word Problem, Live Substitution Board, Answer Input, & Worked Solution -->
+    <div class="lg:col-span-8 space-y-5">
+
+      <!-- Problem Card -->
+      <section class="rounded-2xl bg-cosmos-900/95 border border-slate-800 p-5 sm:p-7 shadow-2xl relative overflow-hidden">
+        <!-- Subtle top accent bar -->
+        <div id="problem-accent-bar" class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500"></div>
+
+        <!-- Problem Metadata Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="problem-module-tag" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              Module I
+            </span>
+            <span id="problem-diff-tag" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Seminar Level
+            </span>
+            <span id="problem-id-tag" class="font-mono text-xs text-slate-500">#SS-101</span>
+          </div>
+          <div class="text-xs text-slate-400 font-mono">
+            Tolerance: <span id="problem-tol-display" class="text-slate-200 font-semibold">±1.5%</span>
+          </div>
+        </div>
+
+        <!-- Problem Title -->
+        <h2 id="problem-title" class="text-xl sm:text-2xl font-bold text-white tracking-tight mb-3">
+          Loading problem...
+        </h2>
+
+        <!-- Word Problem Narrative with Color-Coded Variables -->
+        <div id="problem-statement" class="text-slate-200 text-sm sm:text-base leading-relaxed space-y-3">
+        </div>
+
+        <!-- Interactive Color-Coded Parameter & Live Substitution Board -->
+        <div class="mt-6 rounded-xl bg-cosmos-950/90 border border-slate-800/90 p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Given Parameters &amp; Live Equation Substitutions</h3>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-400 cursor-pointer select-none">
+              <input id="toggle-live-sub" type="checkbox" checked class="rounded bg-slate-800 border-slate-700 text-cyan-500 focus:ring-cyan-500/30" />
+              <span>Show live symbolic $\rightarrow$ numeric substitution</span>
+            </label>
+          </div>
+
+          <!-- Parameter Pills Grid -->
+          <div id="parameter-pills" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 mb-3">
+          </div>
+
+          <!-- Live Symbolic-to-Numerical Formula Preview -->
+          <div id="live-substitution-box" class="pt-3 border-t border-slate-800/80 text-xs sm:text-sm text-slate-300">
+          </div>
+        </div>
+
+        <!-- Answer Submission Area -->
+        <div class="mt-6 pt-5 border-t border-slate-800/80">
+          <label for="user-answer-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+            Your Calculated Answer <span id="answer-unit-label" class="text-cyan-400 font-mono normal-case"></span>
+          </label>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <input
+                type="number"
+                step="any"
+                id="user-answer-input"
+                placeholder="Enter numerical value (e.g., -0.742)"
+                class="w-full px-4 py-3 rounded-xl bg-cosmos-950 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 text-white font-mono text-base outline-none transition"
+              />
+              <span id="input-symbol-hint" class="absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-500 pointer-events-none"></span>
+            </div>
+
+            <button id="btn-check-answer" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer shrink-0">
+              Verify Answer
+            </button>
+
+            <button id="btn-reveal-solution" class="px-4 py-3 rounded-xl bg-cosmos-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-sm transition cursor-pointer shrink-0">
+              Step-by-Step Proof
+            </button>
+          </div>
+
+          <!-- Immediate Feedback Banner -->
+          <div id="feedback-banner" class="hidden mt-4 p-4 rounded-xl border text-sm">
+          </div>
+        </div>
+      </section>
+
+      <!-- Step-by-Step Worked Derivation & Peer-Review Defense Notes -->
+      <section id="solution-card" class="hidden rounded-2xl bg-cosmos-900/95 border border-slate-800 p-5 sm:p-7 shadow-2xl space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-violet-500/20 border border-violet-500/40 flex items-center justify-center text-violet-300 font-bold text-xs">∑</span>
+            <div>
+              <h3 class="text-base font-bold text-white">Complete Step-by-Step Derivation</h3>
+              <p class="text-xs text-slate-400">Analytic &amp; numerical breakdown for seminar defense</p>
+            </div>
+          </div>
+          <button id="btn-next-after-solve" class="px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition cursor-pointer">
+            Next Problem →
+          </button>
+        </div>
+
+        <!-- Derivation Steps Container -->
+        <div id="solution-steps" class="space-y-4 text-sm text-slate-200 leading-relaxed">
+        </div>
+
+        <!-- Peer-Review / Seminar Defense Tip Box -->
+        <div id="seminar-defense-note" class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-100/90">
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * SCALE-SPACE METRIC ENTHALPY DEGRADATION — PROCEDURAL PROBLEM ENGINE
+     * ============================================================================
+     * Covers 4 core theoretical pillars of Scale-Space Metric Enthalpy Degradation:
+     *   1. Scale-Space Metric Regularization & Modified Klein-Gordon Hubble Friction
+     *   2. Covariant Enthalpy Degradation & Energy Transfer Balance (Q^ν)
+     *   3. Effective Equation of State w_eff(z) & Cosmic Deceleration q(z)
+     *   4. 3D Autonomous Phase-Space Fixed Points (x, y, Ω_metric) & Stability Eigenvalues
+     */
+
+    // Utility: Round cleanly to fixed decimal places without floating point noise
+    function roundTo(num, decimals = 4) {
+      const factor = Math.pow(10, decimals);
+      return Math.round((num + Number.EPSILON) * factor) / factor;
+    }
+
+    // Utility: Random float in [min, max] rounded to `stepDecimals`
+    function randFloat(min, max, stepDecimals = 2) {
+      const raw = min + Math.random() * (max - min);
+      return roundTo(raw, stepDecimals);
+    }
+
+    // Utility: Random integer in [min, max]
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // Module definitions
+    const MODULES = [
+      {
+        id: 'regularization',
+        shortTitle: 'I. Scale-Space Regularization',
+        subtitle: 'Kernel smoothing σ, metric friction α_σ & Klein-Gordon',
+        accent: 'cyan'
+      },
+      {
+        id: 'enthalpy_transfer',
+        shortTitle: 'II. Enthalpy & Energy Transfer Q^ν',
+        subtitle: '∇_μ T_φ^μν = -Q^ν & metric enthalpy dissipation',
+        accent: 'amber'
+      },
+      {
+        id: 'eos_deceleration',
+        shortTitle: 'III. Effective EOS w_eff(z) & q(z)',
+        subtitle: 'Dark energy fluid transitions & cosmic acceleration',
+        accent: 'violet'
+      },
+      {
+        id: 'phase_space',
+        shortTitle: 'IV. 3D Autonomous Phase Space',
+        subtitle: 'Fixed points (x, y, Ω_m), τ̃, λ & Jacobian eigenvalues',
+        accent: 'emerald'
+      }
+    ];
+
+    // Application State
+    const state = {
+      selectedModule: 'regularization',
+      selectedDifficulty: 'seminar',
+      currentProblem: null,
+      hasAnsweredCurrent: false,
+      stats: {
+        streak: 0,
+        solved: 0,
+        attempted: 0,
+        moduleSolved: {
+          regularization: 0,
+          enthalpy_transfer: 0,
+          eos_deceleration: 0,
+          phase_space: 0
+        }
+      }
+    };
+
+    // Load saved stats if available
+    try {
+      const saved = localStorage.getItem('ss_enthalpy_trainer_stats');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state.stats = { ...state.stats, ...parsed };
+      }
+    } catch (e) {
+      // Ignore storage restrictions
+    }
+
+    function saveStats() {
+      try {
+        localStorage.setItem('ss_enthalpy_trainer_stats', JSON.stringify(state.stats));
+      } catch (e) {}
+    }
+
+    /**
+     * ============================================================================
+     * PROCEDURAL PROBLEM GENERATORS BY MODULE & DIFFICULTY
+     * ============================================================================
+     */
+    const PROBLEM_TEMPLATES = {
+      // --------------------------------------------------------------------------
+      // MODULE I: SCALE-SPACE REGULARIZATION & MODIFIED KLEIN-GORDON FRICTION
+      // --------------------------------------------------------------------------
+      regularization: [
+        {
+          difficulties: ['foundational', 'seminar', 'referee'],
+          generate(diff) {
+            // Scale-space smoothing scale sigma (in Mpc), curvature wavenumber k (in Mpc^-1),
+            // Hubble parameter H (in km/s/Mpc -> normalized units H0 = 1 or dimensionless),
+            // and coupling beta_sigma.
+            const sigma = diff === 'foundational' ? randFloat(1.5, 4.0, 1) : randFloat(1.2, 6.5, 2);
+            const k = diff === 'foundational' ? randFloat(0.10, 0.30, 2) : randFloat(0.08, 0.45, 2);
+            const H = randFloat(67.0, 73.5, 1); // km/s/Mpc
+            const phiDot = randFloat(0.25, 0.85, 2); // in units of H_0 M_Pl
+            const dVdPhi = randFloat(-1.40, -0.45, 2); // in units of H_0^2 M_Pl
+
+            // Gaussian scale-space kernel damping factor: W(k, sigma) = exp(-0.5 * k^2 * sigma^2)
+            // Effective scale-space metric friction enhancement: alpha_sigma = 1 - exp(-0.5 * k^2 * sigma^2)
+            const kSigmaSq = k * k * sigma * sigma;
+            const W = Math.exp(-0.5 * kSigmaSq);
+            const alphaSigma = 1 - W;
+
+            if (diff === 'foundational') {
+              // Ask for the dimensionless scale-space friction enhancement factor alpha_sigma
+              const ans = roundTo(alphaSigma, 4);
+              return {
+                id: `SS-REG-${randInt(100, 999)}`,
+                module: 'regularization',
+                difficulty: diff,
+                title: 'Scale-Space Gaussian Kernel & Metric Friction Enhancement',
+                unit: '(dimensionless)',
+                symbolHint: 'α_σ',
+                tolerancePct: 1.5,
+                answer: ans,
+                params: [
+                  { symbol: '\\sigma', name: 'Smoothing Scale', value: `${sigma} \\text{ Mpc}`, color: 'cyan' },
+                  { symbol: 'k', name: 'Perturbation Mode', value: `${k} \\text{ Mpc}^{-1}`, color: 'amber' },
+                  { symbol: 'W(k,\\sigma)', name: 'Kernel Transfer', value: `e^{-k^2\\sigma^2/2}`, color: 'violet' }
+                ],
+                narrative: `
+                  <p>In the <strong>Scale-Space Metric Enthalpy Degradation</strong> framework, sub-horizon metric fluctuations are regularized via a covariant Gaussian diffusion kernel $\\mathcal{K}_\\sigma$ with characteristic smoothing length <span class="var-pill var-cyan">σ = ${sigma} Mpc</span>.</p>
+                  <p>For a cosmological mode with comoving wavenumber <span class="var-pill var-amber">k = ${k} Mpc⁻¹</span>, the Fourier-space kernel transfer function is $W(k,\\sigma) = \\exp\\left(-\\tfrac{1}{2}k^2\\sigma^2\\right)$, inducing an effective metric enthalpy friction enhancement $\\alpha_\\sigma = 1 - W(k,\\sigma)$ in the modified Klein-Gordon equation.</p>
+                  <p class="font-semibold text-white">Compute the dimensionless scale-space friction parameter $\\alpha_\\sigma$ to 4 decimal places.</p>
+                `,
+                liveFormulaLatex: `\\alpha_\\sigma = 1 - \\exp\\!\\left(-\\frac{1}{2}k^2\\sigma^2\\right) = 1 - \\exp\\!\\left(-\\frac{1}{2}(${k})^2(${sigma})^2\\right) = 1 - e^{-${roundTo(0.5 * kSigmaSq, 4)}}`,
+                steps: [
+                  {
+                    title: 'Step 1: Evaluate the dimensionless scale-mode product $k^2\\sigma^2$',
+                    math: `k^2\\sigma^2 = (${k}\\text{ Mpc}^{-1})^2 \\times (${sigma}\\text{ Mpc})^2 = ${roundTo(kSigmaSq, 5)}`
+                  },
+                  {
+                    title: 'Step 2: Compute the Gaussian scale-space smoothing transfer $W(k,\\sigma)$',
+                    math: `W(k,\\sigma) = \\exp\\!\\left(-\\frac{${roundTo(kSigmaSq, 5)}}{2}\\right) = \\exp(-${roundTo(0.5 * kSigmaSq, 5)}) \\approx ${roundTo(W, 5)}`
+                  },
+                  {
+                    title: 'Step 3: Determine the induced metric friction enhancement $\\alpha_\\sigma$',
+                    math: `\\alpha_\\sigma = 1 - W(k,\\sigma) = 1 - ${roundTo(W, 5)} = ${ans}`
+                  }
+                ],
+                defenseNote: `<strong>Seminar Defense Insight:</strong> Notice that as $k\\sigma \\to 0$ (super-horizon / unregularized limit), $W(k,\\sigma) \\to 1$ and $\\alpha_\\sigma \\to 0$, cleanly recovering standard general relativistic Klein-Gordon dynamics $\\ddot{\\phi} + 3H\\dot{\\phi} + V'(\\phi) = 0$ without fine-tuning.`
+              };
+            } else {
+              // Seminar or Referee: Compute scalar field acceleration \ddot{\phi} in units of H_0^2 M_Pl
+              const Hnorm = roundTo(H / 70.0, 3); // H / H_fid
+              // Modified Klein-Gordon: \ddot{\phi} + 3 H (1 + \alpha_\sigma) \dot{\phi} + V'(\phi) = 0
+              // => \ddot{\phi} = -3 H (1 + \alpha_\sigma) \dot{\phi} - V'(\phi)
+              const frictionTerm = 3 * Hnorm * (1 + alphaSigma) * phiDot;
+              const phiDDot = -frictionTerm - dVdPhi;
+              const ans = roundTo(phiDDot, 4);
+
+              return {
+                id: `SS-REG-${randInt(100, 999)}`,
+                module: 'regularization',
+                difficulty: diff,
+                title: 'Modified Klein-Gordon Field Acceleration under Scale-Space Friction',
+                unit: 'H₀² M_Pl',
+                symbolHint: 'φ̈',
+                tolerancePct: 1.5,
+                answer: ans,
+                params: [
+                  { symbol: '\\sigma', name: 'Scale-Space Width', value: `${sigma} \\text{ Mpc}`, color: 'cyan' },
+                  { symbol: 'k', name: 'Cutoff Mode', value: `${k} \\text{ Mpc}^{-1}`, color: 'amber' },
+                  { symbol: 'H / H_0', name: 'Normalized Hubble', value: `${Hnorm}`, color: 'violet' },
+                  { symbol: '\\dot{\\phi}', name: 'Field Velocity', value: `${phiDot}\\,H_0 M_{\\text{Pl}}`, color: 'emerald' },
+                  { symbol: "V'(\\phi)", name: 'Potential Slope', value: `${dVdPhi}\\,H_0^2 M_{\\text{Pl}}`, color: 'rose' }
+                ],
+                narrative: `
+                  <p>Consider a homogeneous dark energy scalar field $\\phi(t)$ evolving on a scale-space regularized FLRW background where $\\alpha_\\sigma = 1 - e^{-k^2\\sigma^2/2}$ parameterizes metric enthalpy drag.</p>
+                  <p>At an epoch where <span class="var-pill var-violet">H / H₀ = ${Hnorm}</span>, the field rolls with velocity <span class="var-pill var-emerald">φ̇ = ${phiDot} H₀ M_Pl</span> down a potential with gradient <span class="var-pill var-rose">V'(φ) = ${dVdPhi} H₀² M_Pl</span>. The scale-space parameters are <span class="var-pill var-cyan">σ = ${sigma} Mpc</span> and <span class="var-pill var-amber">k = ${k} Mpc⁻¹</span>.</p>
+                  <p class="font-semibold text-white">Using $\\ddot{\\phi} + 3H(1 + \\alpha_\\sigma)\\dot{\\phi} + V'(\\phi) = 0$, find the scalar field acceleration $\\ddot{\\phi}$ (in units of $H_0^2 M_{\\text{Pl}}$).</p>
+                `,
+                liveFormulaLatex: `\\ddot{\\phi} = -3\\left(${Hnorm}\\right)\\!\\left(2 - e^{-\\frac{1}{2}(${k})^2(${sigma})^2}\\right)(${phiDot}) - (${dVdPhi})`,
+                steps: [
+                  {
+                    title: 'Step 1: Compute the scale-space metric friction coefficient $\\alpha_\\sigma$',
+                    math: `\\alpha_\\sigma = 1 - \\exp\\!\\left(-\\frac{1}{2}(${k})^2(${sigma})^2\\right) = 1 - e^{-${roundTo(0.5 * kSigmaSq, 4)}} \\approx ${roundTo(alphaSigma, 5)}`
+                  },
+                  {
+                    title: 'Step 2: Evaluate the enhanced Hubble friction term $3H(1 + \\alpha_\\sigma)\\dot{\\phi}$',
+                    math: `3H(1 + \\alpha_\\sigma)\\dot{\\phi} = 3(${Hnorm})(1 + ${roundTo(alphaSigma, 5)})(${phiDot}) \\approx ${roundTo(frictionTerm, 5)}\\,H_0^2 M_{\\text{Pl}}`
+                  },
+                  {
+                    title: 'Step 3: Solve the modified Klein-Gordon equation for $\\ddot{\\phi}$',
+                    math: `\\ddot{\\phi} = -${roundTo(frictionTerm, 5)} - (${dVdPhi}) = ${ans}\\,H_0^2 M_{\\text{Pl}}`
+                  }
+                ],
+                defenseNote: `<strong>Peer-Review Check:</strong> If a referee asks how scale-space smoothing slows scalar field roll without violating covariance, point out that $1 + \\alpha_\\sigma > 1$ acts as an emergent geometric viscosity derived from coarse-graining the Einstein-Hilbert action over scale $\\sigma$.`
+              };
+            }
+          }
+        }
+      ],
+
+      // --------------------------------------------------------------------------
+      // MODULE II: ENTHALPY DEGRADATION & ENERGY TRANSFER BALANCE Q^ν
+      // --------------------------------------------------------------------------
+      enthalpy_transfer: [
+        {
+          difficulties: ['foundational', 'seminar', 'referee'],
+          generate(diff) {
+            // Canonical scalar field energy density & pressure:
+            // rho_phi = 0.5 * phiDot^2 + V
+            // p_phi   = 0.5 * phiDot^2 - V
+            // Specific/volumetric enthalpy: h_phi = rho_phi + p_phi = phiDot^2
+            // Enthalpy degradation rate: Q_0 = h_phi / tau_rel = phiDot^2 / tau_rel
+            const phiDotSq = randFloat(0.12, 0.55, 2); // in units of H_0^2 M_Pl^2
+            const V = randFloat(0.55, 1.35, 2); // in units of H_0^2 M_Pl^2
+            const tauRel = diff === 'foundational' ? randFloat(1.5, 4.0, 1) : randFloat(1.25, 4.75, 2); // in units of H_0^-1
+            const Hnorm = randFloat(0.85, 1.25, 2); // H / H_0
+
+            const rhoPhi = 0.5 * phiDotSq + V;
+            const pPhi = 0.5 * phiDotSq - V;
+            const hPhi = rhoPhi + pPhi; // equals phiDotSq
+            const Q0 = hPhi / tauRel; // in units of H_0^3 M_Pl^2
+
+            if (diff === 'foundational') {
+              const ans = roundTo(Q0, 4);
+              return {
+                id: `SS-ENT-${randInt(100, 999)}`,
+                module: 'enthalpy_transfer',
+                difficulty: diff,
+                title: 'Covariant Enthalpy Degradation Rate Q₀',
+                unit: 'H₀³ M_Pl²',
+                symbolHint: 'Q₀',
+                tolerancePct: 1.5,
+                answer: ans,
+                params: [
+                  { symbol: '\\rho_\\phi', name: 'Field Energy Density', value: `${roundTo(rhoPhi, 3)}\\,H_0^2 M_{\\text{Pl}}^2`, color: 'cyan' },
+                  { symbol: 'p_\\phi', name: 'Field Pressure', value: `${roundTo(pPhi, 3)}\\,H_0^2 M_{\\text{Pl}}^2`, color: 'amber' },
+                  { symbol: '\\tau_{\\text{rel}}', name: 'Relaxation Time', value: `${tauRel}\\,H_0^{-1}`, color: 'violet' }
+                ],
+                narrative: `
+                  <p>In Scale-Space Metric Enthalpy Degradation, the dark energy stress-energy tensor exchanges four-momentum with the coarse-grained metric sector via $\\nabla_\\mu T_\\phi^{\\mu\\nu} = -Q^\\nu$ and $\\nabla_\\mu T_{\\text{metric}}^{\\mu\\nu} = +Q^\\nu$.</p>
+                  <p>The temporal energy-transfer rate $Q_0$ is proportional to the thermodynamic enthalpy density $h_\\phi = \\rho_\\phi + p_\\phi$ divided by the metric relaxation timescale $\\tau_{\\text{rel}}$. Given <span class="var-pill var-cyan">ρ_φ = ${roundTo(rhoPhi, 3)} H₀² M_Pl²</span>, <span class="var-pill var-amber">p_φ = ${roundTo(pPhi, 3)} H₀² M_Pl²</span>, and <span class="var-pill var-violet">τ_rel = ${tauRel} H₀⁻¹</span>:</p>
+                  <p class="font-semibold text-white">Calculate the volumetric enthalpy degradation rate $Q_0 = (\\rho_\\phi + p_\\phi)/\\tau_{\\text{rel}}$ (in units of $H_0^3 M_{\\text{Pl}}^2$).</p>
+                `,
+                liveFormulaLatex: `Q_0 = \\frac{\\rho_\\phi + p_\\phi}{\\tau_{\\text{rel}}} = \\frac{${roundTo(rhoPhi, 3)} + (${roundTo(pPhi, 3)})}{${tauRel}} = \\frac{${roundTo(hPhi, 3)}}{${tauRel}}`,
+                steps: [
+                  {
+                    title: 'Step 1: Compute the scalar field enthalpy density $h_\\phi$',
+                    math: `h_\\phi = \\rho_\\phi + p_\\phi = ${roundTo(rhoPhi, 3)} + (${roundTo(pPhi, 3)}) = ${roundTo(hPhi, 3)}\\,H_0^2 M_{\\text{Pl}}^2`
+                  },
+                  {
+                    title: 'Step 2: Divide by the metric relaxation timescale $\\tau_{\\text{rel}}$',
+                    math: `Q_0 = \\frac{h_\\phi}{\\tau_{\\text{rel}}} = \\frac{${roundTo(hPhi, 3)}}{${tauRel}} = ${ans}\\,H_0^3 M_{\\text{Pl}}^2`
+                  }
+                ],
+                defenseNote: `<strong>Key Conservation Identity:</strong> Notice how a pure cosmological constant ($p_\\Lambda = -\\rho_\\Lambda$) has zero enthalpy ($h_\\Lambda = \\rho_\\Lambda + p_\\Lambda = 0$), which automatically forces $Q_0 = 0$! Only dynamical kinetic deviations ($\\dot{\\phi}^2 > 0$) experience enthalpy degradation.`
+              };
+            } else {
+              // Seminar / Referee: Compute net time-derivative of metric sector energy density \dot{\rho}_{metric}
+              // From \nabla_\mu T_{metric}^{\mu 0} = +Q^0:
+              // \dot{\rho}_{metric} + 3 H (1 + w_{metric}) \rho_{metric} = +Q_0
+              // For metric vacuum/geometric enthalpy sector with w_{metric} = -1, 3H(1 + w_{metric}) = 0 => \dot{\rho}_{metric} = +Q_0,
+              // OR if w_{metric} != -1 (generalized metric sector), include the dilution term!
+              const wMetric = diff === 'seminar' ? -1.0 : roundTo(randFloat(-0.95, -0.82, 2), 2);
+              const rhoMetric = randFloat(1.40, 2.10, 2);
+              const dilution = 3 * Hnorm * (1 + wMetric) * rhoMetric;
+              const rhoMetricDot = Q0 - dilution;
+              const ans = roundTo(rhoMetricDot, 4);
+
+              return {
+                id: `SS-ENT-${randInt(100, 999)}`,
+                module: 'enthalpy_transfer',
+                difficulty: diff,
+                title: 'Metric Sector Energy Density Growth Rate ρ̇_metric',
+                unit: 'H₀³ M_Pl²',
+                symbolHint: 'ρ̇_metric',
+                tolerancePct: 1.5,
+                answer: ans,
+                params: [
+                  { symbol: '\\dot{\\phi}^2', name: 'Kinetic Density', value: `${phiDotSq}\\,H_0^2 M_{\\text{Pl}}^2`, color: 'cyan' },
+                  { symbol: '\\tau_{\\text{rel}}', name: 'Relaxation Time', value: `${tauRel}\\,H_0^{-1}`, color: 'amber' },
+                  { symbol: 'H / H_0', name: 'Hubble Rate', value: `${Hnorm}`, color: 'violet' },
+                  { symbol: '\\rho_{\\text{metric}}', name: 'Metric Energy Density', value: `${rhoMetric}\\,H_0^2 M_{\\text{Pl}}^2`, color: 'emerald' },
+                  { symbol: 'w_{\\text{metric}}', name: 'Metric Sector EOS', value: `${wMetric}`, color: 'rose' }
+                ],
+                narrative: `
+                  <p>The covariant conservation balance $\\nabla_\\mu T_{\\text{metric}}^{\\mu\\nu} = +Q^\\nu$ yields the FLRW continuity equation for the emergent metric energy density:</p>
+                  <p>$$\\dot{\\rho}_{\\text{metric}} + 3H(1 + w_{\\text{metric}})\\rho_{\\text{metric}} = +Q_0, \\quad \\text{where } Q_0 = \\frac{\\dot{\\phi}^2}{\\tau_{\\text{rel}}}$$</p>
+                  <p>Given <span class="var-pill var-cyan">φ̇² = ${phiDotSq} H₀² M_Pl²</span>, <span class="var-pill var-amber">τ_rel = ${tauRel} H₀⁻¹</span>, <span class="var-pill var-violet">H/H₀ = ${Hnorm}</span>, <span class="var-pill var-emerald">ρ_metric = ${rhoMetric} H₀² M_Pl²</span>, and <span class="var-pill var-rose">w_metric = ${wMetric}</span>:</p>
+                  <p class="font-semibold text-white">Compute the net rate of change $\\dot{\\rho}_{\\text{metric}}$ (in units of $H_0^3 M_{\\text{Pl}}^2$).</p>
+                `,
+                liveFormulaLatex: `\\dot{\\rho}_{\\text{metric}} = \\frac{${phiDotSq}}{${tauRel}} - 3(${Hnorm})(1 + (${wMetric}))(${rhoMetric})`,
+                steps: [
+                  {
+                    title: 'Step 1: Compute the enthalpy source term $Q_0 = \\dot{\\phi}^2 / \\tau_{\\text{rel}}$',
+                    math: `Q_0 = \\frac{${phiDotSq}}{${tauRel}} \\approx ${roundTo(Q0, 5)}\\,H_0^3 M_{\\text{Pl}}^2`
+                  },
+                  {
+                    title: 'Step 2: Evaluate the Hubble dilution term $3H(1 + w_{\\text{metric}})\\rho_{\\text{metric}}$',
+                    math: `3H(1 + w_{\\text{metric}})\\rho_{\\text{metric}} = 3(${Hnorm})(${roundTo(1 + wMetric, 3)})(${rhoMetric}) \\approx ${roundTo(dilution, 5)}\\,H_0^3 M_{\\text{Pl}}^2`
+                  },
+                  {
+                    title: 'Step 3: Solve for $\\dot{\\rho}_{\\text{metric}}$',
+                    math: `\\dot{\\rho}_{\\text{metric}} = ${roundTo(Q0, 5)} - ${roundTo(dilution, 5)} = ${ans}\\,H_0^3 M_{\\text{Pl}}^2`
+                  }
+                ],
+                defenseNote: `<strong>Thermodynamic Consistency:</strong> Because $\\nabla_\\mu (T_\\phi^{\\mu\\nu} + T_{\\text{metric}}^{\\mu\\nu}) = -Q^\\nu + Q^\\nu = 0$, the Bianchi identity $\\nabla_\\mu G^{\\mu\\nu} = 0$ is identically satisfied, and $\\dot{\\rho}_{\\text{metric}} > 0$ demonstrates irreversible enthalpy transfer from scalar kinetic modes into dark-energy-like metric stiffness.`
+              };
+            }
+          }
+        }
+      ],
+
+      // --------------------------------------------------------------------------
+      // MODULE III: EFFECTIVE EQUATION OF STATE w_eff(z) & DECELERATION q(z)
+      // --------------------------------------------------------------------------
+      eos_deceleration: [
+        {
+          difficulties: ['foundational', 'seminar', 'referee'],
+          generate(diff) {
+            // Two-component dark sector (phi + metric) plus pressureless matter Omega_m(z)
+            const z = diff === 'foundational' ? 0 : randFloat(0.25, 1.15, 2);
+            const omegaM = diff === 'foundational' ? randFloat(0.28, 0.33, 2) : randFloat(0.32, 0.58, 2);
+            const omegaDE = roundTo(1 - omegaM, 2); // Flat universe: Omega_phi + Omega_metric = 1 - Omega_m
+
+            // Split Omega_DE into phi and metric fractions
+            const fMetric = randFloat(0.55, 0.85, 2);
+            const omegaMetric = roundTo(omegaDE * fMetric, 4);
+            const omegaPhi = roundTo(omegaDE - omegaMetric, 4);
+
+            // Individual equations of state
+            const wPhi = randFloat(-0.65, -0.25, 2); // thawing/rolling scalar field
+            const wMetric = -1.0; // regularized metric vacuum enthalpy
+
+            // Effective dark energy EOS: w_eff = (w_phi * Omega_phi + w_metric * Omega_metric) / (Omega_phi + Omega_metric)
+            const wEff = (wPhi * omegaPhi + wMetric * omegaMetric) / omegaDE;
+
+            // Total deceleration parameter: q(z) = 0.5 * (1 + 3 * w_tot), where w_tot = w_eff * Omega_DE (since w_m = 0)
+            const qVal = 0.5 * (1 + 3 * wEff * omegaDE);
+
+            if (diff === 'foundational') {
+              const ans = roundTo(wEff, 4);
+              return {
+                id: `SS-EOS-${randInt(100, 999)}`,
+                module: 'eos_deceleration',
+                difficulty: diff,
+                title: 'Effective Dark Energy Equation of State w_eff at z = 0',
+                unit: '(dimensionless)',
+                symbolHint: 'w_eff',
+                tolerancePct: 1.5,
+                answer: ans,
+                params: [
+                  { symbol: '\\Omega_\\phi', name: 'Scalar Field Fraction', value: `${omegaPhi}`, color: 'cyan' },
+                  { symbol: 'w_\\phi', name: 'Scalar Field EOS', value: `${wPhi}`, color: 'amber' },
+                  { symbol: '\\Omega_{\\text{metric}}', name: 'Metric Enthalpy Fraction', value: `${omegaMetric}`, color: 'violet' },
+                  { symbol: 'w_{\\text{metric}}', name: 'Metric Sector EOS', value: `-1.00`, color: 'emerald' }
+                ],
+                narrative: `
+                  <p>At present epoch ($z = 0$), the dark energy sector consists of a rolling scalar component $\\phi$ and the accumulated scale-space metric enthalpy reservoir with $w_{\\text{metric}} = -1$.</p>
+                  <p>Suppose cosmological observations constrain <span class="var-pill var-cyan">Ω_φ = ${omegaPhi}</span> with equation of state <span class="var-pill var-amber">w_φ = ${wPhi}</span>, and <span class="var-pill var-violet">Ω_metric = ${omegaMetric}</span> with <span class="var-pill var-emerald">w_metric = -1</span>.</p>
+                  <p class="font-semibold text-white">Compute the combined effective dark energy equation of state $w_{\\text{eff}}$.</p>
+                `,
+                liveFormulaLatex: `w_{\\text{eff}} = \\frac{w_\\phi\\Omega_\\phi + w_{\\text{metric}}\\Omega_{\\text{metric}}}{\\Omega_\\phi + \\Omega_{\\text{metric}}} = \\frac{(${wPhi})(${omegaPhi}) + (-1)(${omegaMetric})}{${omegaPhi} + ${omegaMetric}}`,
+                steps: [
+                  {
+                    title: 'Step 1: Sum the total dark energy density parameter $\\Omega_{\\text{DE}}$',
+                    math: `\\Omega_{\\text{DE}} = \\Omega_\\phi + \\Omega_{\\text{metric}} = ${omegaPhi} + ${omegaMetric} = ${roundTo(omegaDE, 4)}`
+                  },
+                  {
+                    title: 'Step 2: Compute the density-weighted effective pressure ratio $w_{\\text{eff}}$',
+                    math: `w_{\\text{eff}} = \\frac{(${wPhi})(${omegaPhi}) - ${omegaMetric}}{${roundTo(omegaDE, 4)}} = \\frac{${roundTo(wPhi * omegaPhi - omegaMetric, 5)}}{${roundTo(omegaDE, 4)}} = ${ans}`
+                  }
+                ],
+                defenseNote: `<strong>Phantom-Crossing Immunity:</strong> Because $w_\\phi \\ge -1$ for a canonical field and $w_{\\text{metric}} = -1$, the weighted average $w_{\\text{eff}}$ naturally approaches $-1$ from above ($w_{\\text{eff}} > -1$, quintessence-like) without triggering ghost instabilities.`
+              };
+            } else {
+              // Seminar / Referee: Compute deceleration parameter q(z) at redshift z
+              const ans = roundTo(qVal, 4);
+              return {
+                id: `SS-EOS-${randInt(100, 999)}`,
+                module: 'eos_deceleration',
+                difficulty: diff,
+                title: `Cosmic Deceleration Parameter q(z) at Redshift z = ${z}`,
+                unit: '(dimensionless)',
+                symbolHint: 'q(z)',
+                tolerancePct: 1.5,
+                answer: ans,
+                params: [
+                  { symbol: 'z', name: 'Redshift', value: `${z}`, color: 'cyan' },
+                  { symbol: '\\Omega_m(z)', name: 'Matter Parameter', value: `${omegaM}`, color: 'amber' },
+                  { symbol: '\\Omega_\\phi(z)', name: 'Scalar Parameter', value: `${omegaPhi}`, color: 'violet' },
+                  { symbol: '\\Omega_{\\text{metric}}(z)', name: 'Metric Parameter', value: `${omegaMetric}`, color: 'emerald' },
+                  { symbol: 'w_\\phi(z)', name: 'Scalar EOS', value: `${wPhi}`, color: 'rose' }
+                ],
+                narrative: `
+                  <p>In a spatially flat FLRW universe ($\\Omega_m + \\Omega_\\phi + \\Omega_{\\text{metric}} = 1$) at redshift <span class="var-pill var-cyan">z = ${z}</span>, pressureless dust has <span class="var-pill var-amber">Ω_m(z) = ${omegaM}</span> ($w_m = 0$), while the dark sector comprises <span class="var-pill var-violet">Ω_φ(z) = ${omegaPhi}</span> with <span class="var-pill var-rose">w_φ(z) = ${wPhi}</span> and <span class="var-pill var-emerald">Ω_metric(z) = ${omegaMetric}</span> with $w_{\\text{metric}} = -1$.</p>
+                  <p class="font-semibold text-white">Evaluate the cosmic deceleration parameter $q(z) = \\tfrac{1}{2}\\left[1 + 3\\sum_i w_i \\Omega_i(z)\\right]$ at $z = ${z}$.</p>
+                `,
+                liveFormulaLatex: `q(${z}) = \\frac{1}{2}\\left[1 + 3\\left(w_\\phi\\Omega_\\phi + w_{\\text{metric}}\\Omega_{\\text{metric}}\\right)\\right] = \\frac{1}{2}\\left[1 + 3\\left((${wPhi})(${omegaPhi}) - ${omegaMetric}\\right)\\right]`,
+                steps: [
+                  {
+                    title: 'Step 1: Compute the total effective equation-of-state sum $\\sum_i w_i \\Omega_i(z)$',
+                    math: `\\sum_i w_i\\Omega_i = (0)(${omegaM}) + (${wPhi})(${omegaPhi}) + (-1)(${omegaMetric}) = ${roundTo(wPhi * omegaPhi - omegaMetric, 5)}`
+                  },
+                  {
+                    title: 'Step 2: Substitute into the Friedmann deceleration equation $q(z)$',
+                    math: `q(${z}) = \\frac{1}{2}\\left[1 + 3(${roundTo(wPhi * omegaPhi - omegaMetric, 5)})\\right] = \\frac{1}{2}(${roundTo(1 + 3 * (wPhi * omegaPhi - omegaMetric), 5)}) = ${ans}`
+                  }
+                ],
+                defenseNote: `<strong>Observational Signature:</strong> Note the sign of $q(z)$: if $q(z) < 0$, the universe has already entered accelerated expansion at $z = ${z}$; if $q(z) > 0$, $z = ${z}$ lies prior to the deceleration-to-acceleration transition redshift $z_{\\text{tr}}$.`
+              };
+            }
+          }
+        }
+      ],
+
+      // --------------------------------------------------------------------------
+      // MODULE IV: 3D AUTONOMOUS PHASE-SPACE FIXED POINTS & STABILITY EIGENVALUES
+      // --------------------------------------------------------------------------
+      phase_space: [
+        {
+          difficulties: ['foundational', 'seminar', 'referee'],
+          generate(diff) {
+            // 3D autonomous phase space variables:
+            // x = \dot{\phi} / (\sqrt{6} H M_Pl)
+            // y = \sqrt{V} / (\sqrt{3} H M_Pl)
+            // Omega_metric = \rho_{metric} / (3 H^2 M_Pl^2)
+            // Friedmann constraint: x^2 + y^2 + Omega_metric + Omega_m = 1
+            // Dimensionless relaxation parameter: \tilde{\tau} = (H \tau_{rel})^{-1}
+            // Potential slope: \lambda = - M_Pl V'(\phi) / V(\phi)
+
+            if (diff === 'foundational') {
+              const x = randFloat(0.15, 0.45, 2);
+              const y = randFloat(0.55, 0.80, 2);
+              const omegaMetric = randFloat(0.10, 0.30, 2);
+              // Compute scalar field density parameter Omega_phi = x^2 + y^2 and w_phi = (x^2 - y^2)/(x^2 + y^2)
+              const omegaPhi = x * x + y * y;
+              const wPhi = (x * x - y * y) / omegaPhi;
+              const ans = roundTo(wPhi, 4);
+
+              return {
+                id: `SS-DYN-${randInt(100, 999)}`,
+                module: 'phase_space',
+                difficulty: diff,
+                title: 'Autonomous Phase-Space Coordinates & Scalar EOS w_φ',
+                unit: '(dimensionless)',
+                symbolHint: 'w_φ',
+                tolerancePct: 1.5,
+                answer: ans,
+                params: [
+                  { symbol: 'x', name: 'Kinetic Coordinate', value: `${x}`, color: 'cyan' },
+                  { symbol: 'y', name: 'Potential Coordinate', value: `${y}`, color: 'amber' },
+                  { symbol: '\\Omega_{\\text{metric}}', name: 'Metric Coordinate', value: `${omegaMetric}`, color: 'violet' }
+                ],
+                narrative: `
+                  <p>In the 3D autonomous dynamical system $(x, y, \\Omega_{\\text{metric}})$ defined by $x = \\frac{\\dot{\\phi}}{\\sqrt{6}H M_{\\text{Pl}}}$ and $y = \\frac{\\sqrt{V}}{\\sqrt{3}H M_{\\text{Pl}}}$, a trajectory passes through the phase-space state <span class="var-pill var-cyan">x = ${x}</span>, <span class="var-pill var-amber">y = ${y}</span>, and <span class="var-pill var-violet">Ω_metric = ${omegaMetric}</span>.</p>
+                  <p class="font-semibold text-white">Determine the instantaneous scalar field equation of state $w_\\phi = \\frac{x^2 - y^2}{x^2 + y^2}$ at this phase-space point.</p>
+                `,
+                liveFormulaLatex: `w_\\phi = \\frac{x^2 - y^2}{x^2 + y^2} = \\frac{(${x})^2 - (${y})^2}{(${x})^2 + (${y})^2}`,
+                steps: [
+                  {
+                    title: 'Step 1: Compute kinetic and potential dimensionless fractions $x^2$ and $y^2$',
+                    math: `x^2 = (${x})^2 = ${roundTo(x * x, 5)}, \\quad y^2 = (${y})^2 = ${roundTo(y * y, 5)}`
+                  },
+                  {
+                    title: 'Step 2: Evaluate $\\Omega_\\phi = x^2 + y^2$ and $w_\\phi = (x^2 - y^2)/\\Omega_\\phi$',
+                    math: `w_\\phi = \\frac{${roundTo(x * x, 5)} - ${roundTo(y * y, 5)}}{${roundTo(omegaPhi, 5)}} = \\frac{${roundTo(x * x - y * y, 5)}}{${roundTo(omegaPhi, 5)}} = ${ans}`
+                  }
+                ],
+                defenseNote: `<strong>Phase-Space Geometry:</strong> In the $(x, y, \\Omega_{\\text{metric}})$ phase portrait, the Friedmann constraint $x^2 + y^2 + \\Omega_{\\text{metric}} \\le 1$ bounds the physical state space inside a compact cylinder/hemisphere of unit radius.`
+              };
+            } else if (diff === 'seminar') {
+              // Compute dimensionless relaxation rate \tilde{\tau} = (H \tau_{rel})^{-1} and the kinetic-to-metric transfer term dx/dN enthalpy drag:
+              // Recall N = ln a, dx/dN = -3 x (1 + \alpha_\sigma) - \tilde{\tau} x + \sqrt{3/2} \lambda y^2 + \frac{3}{2} x (1 + w_{tot})
+              // Let's ask for the dimensionless enthalpy damping rate \Gamma_{ent} = \tilde{\tau} = (H \tau_{rel})^{-1} or its contribution -\tilde{\tau} x
+              const H = randFloat(68.0, 74.0, 1); // km/s/Mpc
+              const H_Gyr = roundTo(H / 977.8, 5); // H in Gyr^-1 (since 1 / H_0 ~ 977.8 / h Gyr)
+              const tauRel_Gyr = randFloat(4.5, 11.5, 2); // Gyr
+              const x = randFloat(0.20, 0.48, 2);
+              const tildeTau = 1 / (H_Gyr * tauRel_Gyr);
+              const dragTerm = -tildeTau * x;
+              const ans = roundTo(dragTerm, 4);
+
+              return {
+                id: `SS-DYN-${randInt(100, 999)}`,
+                module: 'phase_space',
+                difficulty: diff,
+                title: 'E-Fold Enthalpy Damping Term −τ̃ x in Autonomous Flow',
+                unit: '(dimensionless)',
+                symbolHint: '-τ̃ x',
+                tolerancePct: 1.5,
+                answer: ans,
+                params: [
+                  { symbol: 'H', name: 'Hubble Parameter', value: `${H}\\text{ km/s/Mpc}`, color: 'cyan' },
+                  { symbol: '\\tau_{\\text{rel}}', name: 'Metric Relaxation Time', value: `${tauRel_Gyr}\\text{ Gyr}`, color: 'amber' },
+                  { symbol: 'x', name: 'Kinetic Coordinate', value: `${x}`, color: 'violet' }
+                ],
+                narrative: `
+                  <p>In e-fold time $N = \\ln a$, the autonomous evolution equation for the kinetic coordinate $x$ contains an enthalpy dissipation term $-\\tilde{\\tau} x$, where $\\tilde{\\tau} = (H\\tau_{\\text{rel}})^{-1}$ is the dimensionless relaxation parameter (using the conversion $1\\text{ km s}^{-1}\\text{ Mpc}^{-1} = \\frac{1}{977.8}\\text{ Gyr}^{-1}$).</p>
+                  <p>At an epoch with <span class="var-pill var-cyan">H = ${H} km/s/Mpc</span>, <span class="var-pill var-amber">τ_rel = ${tauRel_Gyr} Gyr</span>, and <span class="var-pill var-violet">x = ${x}</span>:</p>
+                  <p class="font-semibold text-white">Compute the dimensionless e-fold enthalpy damping contribution $-\\tilde{\\tau} x$.</p>
+                `,
+                liveFormulaLatex: `-\\tilde{\\tau} x = -\\frac{x}{H\\,\\tau_{\\text{rel}}} = -\\frac{${x}}{\\left(${H}/977.8\\right)(${tauRel_Gyr})}`,
+                steps: [
+                  {
+                    title: 'Step 1: Convert $H$ into $\\text{Gyr}^{-1}$',
+                    math: `H = \\frac{${H}}{977.8}\\text{ Gyr}^{-1} \\approx ${H_Gyr}\\text{ Gyr}^{-1}`
+                  },
+                  {
+                    title: 'Step 2: Calculate the dimensionless relaxation coupling $\\tilde{\\tau} = (H\\tau_{\\text{rel}})^{-1}$',
+                    math: `\\tilde{\\tau} = \\frac{1}{(${H_Gyr})(${tauRel_Gyr})} = \\frac{1}{${roundTo(H_Gyr * tauRel_Gyr, 5)}} \\approx ${roundTo(tildeTau, 5)}`
+                  },
+                  {
+                    title: 'Step 3: Evaluate the e-fold enthalpy drag term $-\\tilde{\\tau} x$',
+                    math: `-\\tilde{\\tau} x = -(${roundTo(tildeTau, 5)})(${x}) = ${ans}`
+                  }
+                ],
+                defenseNote: `<strong>Attractor Mechanism:</strong> When $\\tilde{\\tau} \\gtrsim 1$ (fast metric relaxation relative to the Hubble time $H^{-1}$), the strong negative eigenvalue proportional to $-(3 + \\tilde{\\tau})$ rapidly damps $x \\to 0$, driving the universe toward the de Sitter metric-enthalpy fixed point $(x^*, y^*, \\Omega_{\\text{metric}}^*) = (0, 0, 1)$.`
+              };
+            } else {
+              // Referee Defense: Jacobian eigenvalue at the de Sitter Metric-Enthalpy Attractor (x*, y*, Omega_metric*) = (0, 0, 1)
+              // Linearizing the 3D autonomous system around (0, 0, 1) where w_tot = -1:
+              // dx/dN = -3(1 + \alpha_\sigma) x - \tilde{\tau} x + O(2)  => \mu_1 = -[3(1 + \alpha_\sigma) + \tilde{\tau}]
+              // dy/dN = -\frac{3}{2}(1 + w_{tot}) y + O(2) = 0 (or with tiny curvature/matter perturbation, let's compute the dominant radial/kinetic eigenvalue \mu_1 or trace of Jacobian!)
+              // Even better: around the scaling/kinetic-damped fixed point (0, 0, 1) in the (x, y, Omega_m) system where Omega_metric = 1 - x^2 - y^2 - Omega_m:
+              // d\Omega_m/dN = -3 \Omega_m (1 - \Omega_m) => \mu_m = -3
+              // dx/dN = -[3(1 + \alpha_\sigma) + \tilde{\tau}] x => \mu_x = -[3(1 + \alpha_\sigma) + \tilde{\tau}]
+              // Ask for the kinetic stability eigenvalue \mu_x = -[3(1 + \alpha_\sigma) + \tilde{\tau}] at (x*, y*, Omega_metric*) = (0, 0, 1)!
+              const alphaSigma = randFloat(0.12, 0.48, 2);
+              const tildeTau = randFloat(0.85, 2.65, 2);
+              const lambda = randFloat(0.40, 1.80, 2); // distractor / potential slope shown in problem
+              const muX = -(3 * (1 + alphaSigma) + tildeTau);
+              const ans = roundTo(muX, 4);
+
+              return {
+                id: `SS-DYN-${randInt(100, 999)}`,
+                module: 'phase_space',
+                difficulty: diff,
+                title: 'Jacobian Stability Eigenvalue μ_x at the Metric-Enthalpy de Sitter Attractor',
+                unit: '(dimensionless)',
+                symbolHint: 'μ_x',
+                tolerancePct: 1.5,
+                answer: ans,
+                params: [
+                  { symbol: '\\alpha_\\sigma', name: 'Scale-Space Friction', value: `${alphaSigma}`, color: 'cyan' },
+                  { symbol: '\\tilde{\\tau}', name: 'Relaxation Coupling', value: `${tildeTau}`, color: 'amber' },
+                  { symbol: '\\lambda', name: 'Potential Slope', value: `${lambda}`, color: 'violet' },
+                  { symbol: 'P^*', name: 'Fixed Point', value: `(0,\\,0,\\,1)`, color: 'emerald' }
+                ],
+                narrative: `
+                  <p>Consider the late-time de Sitter metric-enthalpy fixed point <span class="var-pill var-emerald">P* = (x*, y*, Ω_metric*) = (0, 0, 1)</span> of the 3D autonomous system with scale-space friction <span class="var-pill var-cyan">α_σ = ${alphaSigma}</span>, dimensionless relaxation rate <span class="var-pill var-amber">τ̃ = ${tildeTau}</span>, and exponential potential slope <span class="var-pill var-violet">λ = ${lambda}</span>.</p>
+                  <p>Linearizing the kinetic evolution equation $\\frac{dx}{dN} = -3(1 + \\alpha_\\sigma)x - \\tilde{\\tau} x + \\sqrt{\\tfrac{3}{2}}\\lambda y^2 + \\tfrac{3}{2}x(1 + w_{\\text{tot}})$ around $P^*$ (where $w_{\\text{tot}} = -1$ and $y^2$ is second-order):</p>
+                  <p class="font-semibold text-white">Compute the linearized kinetic stability eigenvalue $\\mu_x = \\left.\\frac{\\partial (dx/dN)}{\\partial x}\\right|_{P^*}$.</p>
+                `,
+                liveFormulaLatex: `\\mu_x = -3(1 + \\alpha_\\sigma) - \\tilde{\\tau} + \\frac{3}{2}(1 + w_{\\text{tot}}) = -3(1 + ${alphaSigma}) - ${tildeTau} + 0`,
+                steps: [
+                  {
+                    title: 'Step 1: Evaluate the background equation-of-state term at $P^* = (0, 0, 1)$',
+                    math: `\\text{At } \\Omega_{\\text{metric}}^* = 1,\\; w_{\\text{tot}} = w_{\\text{metric}} = -1 \\implies \\frac{3}{2}(1 + w_{\\text{tot}}) = 0`
+                  },
+                  {
+                    title: 'Step 2: Note that the potential slope term $\\sqrt{\\frac{3}{2}}\\lambda y^2$ vanishes to linear order around $y^* = 0$',
+                    math: `\\left.\\frac{\\partial}{\\partial x}\\left(\\sqrt{\\frac{3}{2}}\\lambda y^2\\right)\\right|_{(0,0,1)} = 0`
+                  },
+                  {
+                    title: 'Step 3: Compute the remaining linear eigenvalue $\\mu_x$',
+                    math: `\\mu_x = -3(1 + \\alpha_\\sigma) - \\tilde{\\tau} = -3(1 + ${alphaSigma}) - ${tildeTau} = ${roundTo(-3 * (1 + alphaSigma), 4)} - ${tildeTau} = ${ans}`
+                  }
+                ],
+                defenseNote: `<strong>Referee-Proof Linear Stability Argument:</strong> Notice how $\\lambda$ drops out of $\\mu_x$ at linear order around $y^* = 0$, and both $\\alpha_\\sigma > 0$ and $\\tilde{\\tau} > 0$ shift $\\mu_x$ strictly more negative than the standard GR value ($-3$), guaranteeing asymptotic stability of the de Sitter metric-enthalpy attractor!`
+              };
+            }
+          }
+        }
+      ]
+    };
+
+    /**
+     * ============================================================================
+     * UI RENDERING & INTERACTION LOGIC
+     * ============================================================================
+     */
+    const els = {
+      moduleSelector: document.getElementById('module-selector'),
+      difficultySelector: document.getElementById('difficulty-selector'),
+      btnGenerate: document.getElementById('btn-generate'),
+      btnCheck: document.getElementById('btn-check-answer'),
+      btnReveal: document.getElementById('btn-reveal-solution'),
+      btnNextAfterSolve: document.getElementById('btn-next-after-solve'),
+      btnToggleCheat: document.getElementById('btn-toggle-cheat'),
+      cheatBody: document.getElementById('cheat-sheet-body'),
+      btnResetStats: document.getElementById('btn-reset-stats'),
+      statStreak: document.getElementById('stat-streak'),
+      statSolved: document.getElementById('stat-solved'),
+      statAccuracy: document.getElementById('stat-accuracy'),
+      moduleMasteryBadge: document.getElementById('module-mastery-badge'),
+      problemModuleTag: document.getElementById('problem-module-tag'),
+      problemDiffTag: document.getElementById('problem-diff-tag'),
+      problemIdTag: document.getElementById('problem-id-tag'),
+      problemTolDisplay: document.getElementById('problem-tol-display'),
+      problemTitle: document.getElementById('problem-title'),
+      problemStatement: document.getElementById('problem-statement'),
+      parameterPills: document.getElementById('parameter-pills'),
+      liveSubBox: document.getElementById('live-substitution-box'),
+      toggleLiveSub: document.getElementById('toggle-live-sub'),
+      answerInput: document.getElementById('user-answer-input'),
+      answerUnitLabel: document.getElementById('answer-unit-label'),
+      inputSymbolHint: document.getElementById('input-symbol-hint'),
+      feedbackBanner: document.getElementById('feedback-banner'),
+      solutionCard: document.getElementById('solution-card'),
+      solutionSteps: document.getElementById('solution-steps'),
+      seminarDefenseNote: document.getElementById('seminar-defense-note')
+    };
+
+    function renderMathIn(element) {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(element, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function updateTelemetryUI() {
+      els.statStreak.textContent = `${state.stats.streak} 🔥`;
+      els.statSolved.textContent = `${state.stats.solved} / ${state.stats.attempted}`;
+      if (state.stats.attempted === 0) {
+        els.statAccuracy.textContent = '—%';
+      } else {
+        const pct = Math.round((state.stats.solved / state.stats.attempted) * 100);
+        els.statAccuracy.textContent = `${pct}%`;
+      }
+      const modCount = state.stats.moduleSolved[state.selectedModule] || 0;
+      els.moduleMasteryBadge.textContent = `${modCount} mastered`;
+    }
+
+    function renderSidebarControls() {
+      // Modules
+      els.moduleSelector.innerHTML = MODULES.map(m => {
+        const active = m.id === state.selectedModule;
+        const count = state.stats.moduleSolved[m.id] || 0;
+        return `
+          <button data-mod="${m.id}" class="mod-btn w-full text-left p-3 rounded-xl border transition cursor-pointer ${
+            active
+              ? 'bg-cyan-500/15 border-cyan-400/60 text-white shadow-md shadow-cyan-500/10'
+              : 'bg-cosmos-850/70 border-slate-800 hover:border-slate-700 text-slate-300'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold ${active ? 'text-cyan-300' : 'text-slate-200'}">${m.shortTitle}</span>
+              <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-900/90 text-slate-400">${count}✓</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">${m.subtitle}</p>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.mod-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedModule = btn.dataset.mod;
+          renderSidebarControls();
+          updateTelemetryUI();
+          loadNewProblem();
+        });
+      });
+
+      // Difficulties
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        const active = btn.dataset.diff === state.selectedDifficulty;
+        btn.className = `diff-btn px-2.5 py-2 rounded-xl text-xs font-semibold border transition text-center cursor-pointer ${
+          active
+            ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-sm'
+            : 'bg-cosmos-850/70 border-slate-800 hover:border-slate-700 text-slate-400'
+        }`;
+      });
+    }
+
+    function loadNewProblem() {
+      const templates = PROBLEM_TEMPLATES[state.selectedModule];
+      const chosenTemplate = templates[Math.floor(Math.random() * templates.length)];
+      const problem = chosenTemplate.generate(state.selectedDifficulty);
+      state.currentProblem = problem;
+      state.hasAnsweredCurrent = false;
+
+      // Reset UI
+      els.answerInput.value = '';
+      els.feedbackBanner.classList.add('hidden');
+      els.solutionCard.classList.add('hidden');
+
+      // Populate tags
+      const modObj = MODULES.find(m => m.id === problem.module);
+      els.problemModuleTag.textContent = modObj ? modObj.shortTitle : problem.module;
+      const diffNames = {
+        foundational: 'Foundational Tier',
+        seminar: 'Seminar Tier',
+        referee: 'Referee Defense Tier'
+      };
+      els.problemDiffTag.textContent = diffNames[problem.difficulty] || problem.difficulty;
+      els.problemIdTag.textContent = `#${problem.id}`;
+      els.problemTolDisplay.textContent = `±${problem.tolerancePct}%`;
+
+      // Title & Narrative
+      els.problemTitle.textContent = problem.title;
+      els.problemStatement.innerHTML = problem.narrative;
+      els.answerUnitLabel.textContent = problem.unit ? `[${problem.unit}]` : '';
+      els.inputSymbolHint.textContent = problem.symbolHint || '';
+
+      // Parameter Pills
+      els.parameterPills.innerHTML = problem.params.map(p => `
+        <div class="p-2.5 rounded-lg bg-cosmos-900 border border-slate-800/90 flex flex-col justify-between">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">${p.name}</span>
+          <div class="mt-1 flex items-baseline justify-between gap-1">
+            <span class="var-pill var-${p.color} text-xs">$${p.symbol}$</span>
+            <span class="font-mono text-xs text-slate-200">$${p.value}$</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Live Substitution Formula
+      els.liveSubBox.innerHTML = `
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Live Equation Substitution:</div>
+        <div class="text-cyan-200 overflow-x-auto">$$${problem.liveFormulaLatex}$$</div>
+      `;
+      els.liveSubBox.style.display = els.toggleLiveSub.checked ? 'block' : 'none';
+
+      // Build Solution Steps
+      els.solutionSteps.innerHTML = problem.steps.map((s, idx) => `
+        <div class="p-3.5 rounded-xl bg-cosmos-950/90 border border-slate-800/90">
+          <div class="text-xs font-bold text-cyan-300 mb-1">${s.title}</div>
+          <div class="text-slate-100 overflow-x-auto">$$${s.math}$$</div>
+        </div>
+      `).join('') + `
+        <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Final Target Value</span>
+          <span class="font-mono text-base font-bold text-emerald-200">${problem.answer} ${problem.unit !== '(dimensionless)' ? problem.unit : ''}</span>
+        </div>
+      `;
+
+      els.seminarDefenseNote.innerHTML = problem.defenseNote;
+
+      // Render KaTeX across updated containers
+      renderMathIn(document.body);
+      els.answerInput.focus();
+    }
+
+    function verifyUserAnswer() {
+      if (!state.currentProblem) return;
+      const rawVal = els.answerInput.value.trim();
+      if (rawVal === '') {
+        els.feedbackBanner.className = 'mt-4 p-4 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-200 text-sm';
+        els.feedbackBanner.innerHTML = '<strong>Input required:</strong> Enter your calculated numerical result before verifying.';
+        els.feedbackBanner.classList.remove('hidden');
+        return;
+      }
+
+      const userVal = parseFloat(rawVal);
+      const target = state.currentProblem.answer;
+      const tolFraction = state.currentProblem.tolerancePct / 100;
+
+      // Handle near-zero targets safely
+      const allowedError = Math.max(Math.abs(target) * tolFraction, 0.0015);
+      const absError = Math.abs(userVal - target);
+      const isCorrect = absError <= allowedError;
+
+      if (!state.hasAnsweredCurrent) {
+        state.hasAnsweredCurrent = true;
+        state.stats.attempted += 1;
+        if (isCorrect) {
+          state.stats.solved += 1;
+          state.stats.streak += 1;
+          state.stats.moduleSolved[state.currentProblem.module] =
+            (state.stats.moduleSolved[state.currentProblem.module] || 0) + 1;
+        } else {
+          state.stats.streak = 0;
+        }
+        saveStats();
+        updateTelemetryUI();
+        renderSidebarControls();
+      }
+
+      if (isCorrect) {
+        els.feedbackBanner.className = 'mt-4 p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-100 text-sm';
+        els.feedbackBanner.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <strong class="text-emerald-300">Exact Match!</strong> Your value <span class="font-mono font-bold">${userVal}</span> is within tolerance of <span class="font-mono font-bold">${target}</span> (Δ = ${roundTo(absError, 5)}).
+            </div>
+            <button id="inline-next-btn" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs hover:bg-emerald-400 transition shrink-0 cursor-pointer">
+              Next Problem →
+            </button>
+          </div>
+        `;
+        els.feedbackBanner.classList.remove('hidden');
+        els.solutionCard.classList.remove('hidden');
+        renderMathIn(els.solutionCard);
+        const inlineNext = document.getElementById('inline-next-btn');
+        if (inlineNext) inlineNext.addEventListener('click', loadNewProblem);
+      } else {
+        els.feedbackBanner.className = 'mt-4 p-4 rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-100 text-sm';
+        els.feedbackBanner.innerHTML = `
+          <div>
+            <strong class="text-rose-300">Discrepancy Detected:</strong> You entered <span class="font-mono font-bold">${userVal}</span>, whereas the exact analytical value is <span class="font-mono font-bold">${target}</span>. Check signs, units, or review the derivation below.
+          </div>
+        `;
+        els.feedbackBanner.classList.remove('hidden');
+        els.solutionCard.classList.remove('hidden');
+        renderMathIn(els.solutionCard);
+      }
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedDifficulty = btn.dataset.diff;
+        renderSidebarControls();
+        loadNewProblem();
+      });
+    });
+
+    els.btnGenerate.addEventListener('click', loadNewProblem);
+    els.btnNextAfterSolve.addEventListener('click', loadNewProblem);
+    els.btnCheck.addEventListener('click', verifyUserAnswer);
+
+    els.answerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        verifyUserAnswer();
+      }
+    });
+
+    els.btnReveal.addEventListener('click', () => {
+      els.solutionCard.classList.remove('hidden');
+      renderMathIn(els.solutionCard);
+      els.solutionCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    els.toggleLiveSub.addEventListener('change', () => {
+      els.liveSubBox.style.display = els.toggleLiveSub.checked ? 'block' : 'none';
+    });
+
+    els.btnToggleCheat.addEventListener('click', () => {
+      const hidden = els.cheatBody.classList.toggle('hidden');
+      els.btnToggleCheat.textContent = hidden ? 'Show' : 'Hide';
+    });
+
+    els.btnResetStats.addEventListener('click', () => {
+      state.stats = {
+        streak: 0,
+        solved: 0,
+        attempted: 0,
+        moduleSolved: {
+          regularization: 0,
+          enthalpy_transfer: 0,
+          eos_deceleration: 0,
+          phase_space: 0
+        }
+      };
+      saveStats();
+      updateTelemetryUI();
+      renderSidebarControls();
+    });
+
+    // Initialize once KaTeX script finishes loading
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebarControls();
+      updateTelemetryUI();
+      // Slight delay ensures deferred KaTeX auto-render script is ready
+      setTimeout(() => {
+        renderMathIn(document.body);
+        loadNewProblem();
+      }, 120);
+    });
+  </script>
+</body>
+</html>
